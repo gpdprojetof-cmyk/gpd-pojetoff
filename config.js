@@ -331,3 +331,63 @@ window.addEventListener('DOMContentLoaded', () => {
         }
     }
 });
+// ============================================================================
+// PWA - INSTALAÇÃO NO SMARTPHONE (ANDROID E IOS)
+// ============================================================================
+let deferredPromptPWA = null;
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.error('SW erro:', err));
+    });
+}
+
+function mostrarBotoesInstalarPWA() {
+    document.getElementById('btn-instalar-pwa-login')?.classList.remove('hidden');
+    document.getElementById('btn-instalar-pwa-header')?.classList.remove('hidden');
+}
+
+function ocultarBotoesInstalarPWA() {
+    document.getElementById('btn-instalar-pwa-login')?.classList.add('hidden');
+    document.getElementById('btn-instalar-pwa-header')?.classList.add('hidden');
+}
+
+// Captura o evento nativo do Chrome/Android/Edge
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPromptPWA = e;
+    mostrarBotoesInstalarPWA();
+});
+
+// Detecta iPhone/iPad (Safari não dispara beforeinstallprompt)
+window.addEventListener('DOMContentLoaded', () => {
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+    if (isIOS && !isStandalone) {
+        mostrarBotoesInstalarPWA();
+    }
+});
+
+window.addEventListener('appinstalled', () => {
+    deferredPromptPWA = null;
+    ocultarBotoesInstalarPWA();
+    showToast('GPD - Projeto F instalado no aparelho!');
+});
+
+async function instalarAppPWA() {
+    if (deferredPromptPWA) {
+        deferredPromptPWA.prompt();
+        const { outcome } = await deferredPromptPWA.userChoice;
+        if (outcome === 'accepted') {
+            ocultarBotoesInstalarPWA();
+        }
+        deferredPromptPWA = null;
+    } else {
+        // Orientação para iOS (Safari) ou navegadores que exigem menu manual
+        alert(
+            'Para instalar o GPD - Projeto F no seu celular:\n\n' +
+            '• iPhone (Safari): Toque no ícone Compartilhar (quadrado com seta) e escolha "Adicionar à Tela de Início".\n' +
+            '• Android (Chrome): Toque nos 3 pontinhos no canto superior direito e escolha "Instalar aplicativo" ou "Adicionar à tela inicial".'
+        );
+    }
+}
