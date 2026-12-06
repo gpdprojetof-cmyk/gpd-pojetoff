@@ -1,5 +1,5 @@
 // ============================================================================
-// GPD - PROJETO F | MODO CAMPO + DETALHES COMPARTILHADOS (v4 - Padrão GPD)
+// GPD - PROJETO F | MODO CAMPO + DETALHES COMPARTILHADOS (v5 - INTERLIGAÇÃO)
 // ============================================================================
 let MATERIAIS_STATE = {};
 let NODE_PODE_EDITAR = false;
@@ -41,7 +41,7 @@ function renderizarListaCampo() {
     });
 
     if (!filtrados.length) {
-        container.innerHTML = `<div class="col-span-full bg-white p-8 rounded-xl text-center text-slate-400 text-sm">Nenhum NODE OU SAR encontrado.</div>`;
+        container.innerHTML = `<div class="col-span-full bg-white p-8 rounded-xl text-center text-slate-400 text-sm">Nenhum NODES/SAR/INTERLIGAÇÃO encontrado.</div>`;
         return;
     }
 
@@ -50,7 +50,11 @@ function renderizarListaCampo() {
         const statusBadge = n.status === 'CONCLUIDA'
             ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">FINALIZADO</span>`
             : `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">EM ANDAMENTO</span>`;
-        const tipoLabel = n.projeto === 'PROJETO F' ? 'NODE (PROJETO F)' : 'SAR (SAR MDU)';
+        const tipoLabel = n.projeto === 'PROJETO F'
+            ? 'NODE (PROJETO F)'
+            : n.projeto === 'SAR MDU'
+                ? 'SAR (SAR MDU)'
+                : 'INTERLIGAÇÃO';
 
         return `
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 border-t-4 border-t-[#16348c] p-4 flex flex-col justify-between gap-3">
@@ -85,14 +89,16 @@ function abrirModalNode(nodeId = null) {
     if (nodeId) {
         const n = APP.nodes.find(x => x.id === nodeId);
         if (!n) return;
-        titulo.textContent = `Editar NODE OU SAR: ${n.node}`;
+        titulo.textContent = `Editar NODES/SAR/INTERLIGAÇÃO: ${n.node}`;
         document.getElementById('node-codigo').value = n.node;
         document.getElementById('node-projeto').value = n.projeto;
         document.getElementById('node-cidade').value = n.cidade;
         document.getElementById('node-lider').value = n.lider_equipe;
         document.getElementById('node-epo').value = n.epo;
     } else {
-        titulo.textContent = APP.user.perfil === 'CAMPO' ? 'Abrir NODE OU SAR' : 'Incluir NODE OU SAR (Gestão)';
+        titulo.textContent = APP.user.perfil === 'CAMPO'
+            ? 'Abrir NODES/SAR/INTERLIGAÇÃO'
+            : 'Incluir NODES/SAR/INTERLIGAÇÃO (Gestão)';
         document.getElementById('node-codigo').value = '';
         document.getElementById('node-projeto').value = 'PROJETO F';
         document.getElementById('node-cidade').value = 'RIO DE JANEIRO';
