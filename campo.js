@@ -1,5 +1,5 @@
 // ============================================================================
-// GPD - PROJETO F | MODO CAMPO + DETALHES COMPARTILHADOS DE NODE OU SAR (v2)
+// GPD - PROJETO F | MODO CAMPO + DETALHES COMPARTILHADOS (v3)
 // ============================================================================
 let MATERIAIS_STATE = {};
 let NODE_PODE_EDITAR = false;
@@ -25,10 +25,12 @@ async function carregarPainelCampo() {
 
 function renderizarListaCampo() {
     const busca = (document.getElementById('campo-busca')?.value || '').toUpperCase().trim();
+    const projeto = document.getElementById('campo-filtro-projeto')?.value || 'TODOS';
     const status = document.getElementById('campo-filtro-status')?.value || 'TODOS';
     const container = document.getElementById('campo-lista-nodes');
 
     const filtrados = APP.nodes.filter(n => {
+        if (projeto !== 'TODOS' && n.projeto !== projeto) return false;
         if (status !== 'TODOS' && n.status !== status) return false;
         if (busca) {
             const texto = `${n.node} ${n.lider_equipe} ${n.epo} ${n.cidade} ${n.projeto} ${n.fiscal_nome}`.toUpperCase();
@@ -45,16 +47,18 @@ function renderizarListaCampo() {
     container.innerHTML = filtrados.map(n => {
         const dias = calcularDiasAberto(n.aberto_em, n.concluido_em);
         const statusBadge = n.status === 'CONCLUIDA'
-            ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">CONCLUÍDA</span>`
+            ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">FINALIZADO</span>`
             : `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">EM ANDAMENTO</span>`;
 
+        const tipoLabel = n.projeto === 'PROJETO F' ? 'NODE (PROJETO F)' : 'SAR (SAR MDU)';
+
         return `
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col justify-between gap-3">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 border-t-4 border-t-blue-700 p-4 flex flex-col justify-between gap-3">
             <div>
                 <div class="flex justify-between items-start gap-2">
                     <div>
-                        <h3 class="text-base font-extrabold text-slate-900">${n.node}</h3>
-                        <p class="text-xs font-semibold text-indigo-700">${n.projeto} • ${n.cidade}</p>
+                        <h3 class="text-base font-extrabold text-blue-950">${n.node}</h3>
+                        <p class="text-xs font-semibold text-blue-700">${tipoLabel} • ${n.cidade}</p>
                     </div>
                     <div class="flex flex-col items-end gap-1">
                         ${statusBadge}
@@ -67,7 +71,7 @@ function renderizarListaCampo() {
                 </div>
             </div>
             <button onclick="abrirDetalhesNode('${n.id}')"
-                class="w-full py-2 bg-slate-900 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg transition">
+                class="w-full py-2 bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold rounded-lg transition">
                 ${n.status === 'CONCLUIDA' ? 'Visualizar Materiais e Registros' : 'Lançar Materiais / Registros'}
             </button>
         </div>`;
@@ -141,13 +145,19 @@ async function salvarNode(e) {
     }
 }
 
+// ============================================================================
+// DETALHES DO NODE (GESTÃO ABRE SOMENTE LEITURA DOS ITENS DO FISCAL)
+// ============================================================================
 async function abrirDetalhesNode(nodeId) {
     APP.nodeAtualId = nodeId;
     const node = APP.nodes.find(x => x.id === nodeId);
     if (!node) return;
 
-    const isGestao = APP.user.perfil === 'MASTER' || APP.user.perfil === 'OPERADOR';
-    NODE_PODE_EDITAR = isGestao || node.status === 'EM_ANDAMENTO';
+    const isVisaoGestao = APP.user.perfil !== 'CAMPO' && APP.modoAtualOperador === 'GESTAO';
+
+    // No Modo Gestão, abre sempre em modo visualização (apenas itens informados pelo fiscal)
+    // No Modo Campo, permite editar se estiver EM_ANDAMENTO
+    NODE_PODE_EDITAR = isVisaoGestao ? false : (node.status === 'EM_ANDAMENTO');
 
     document.getElementById('det-titulo').textContent = `NODE/ID: ${node.node}`;
     document.getElementById('det-subtitulo').textContent =
@@ -157,20 +167,17 @@ async function abrirDetalhesNode(nodeId) {
         ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">CONCLUÍDA</span>`
         : `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">EM ANDAMENTO</span>`;
 
-    const filtroInput = document.getElementById('mat-filtro-lista');
-    const apenasMarcados = document.getElementById('mat-apenas-marcados');
-    if (filtroInput) filtroInput.value = '';
-    if (apenasMarcados) apenasMarcados.checked = !NODE_PODE_EDITAR;
+    // Botão "Editar Materiais" visível apenas para Gestão quando estiver em modo visualização
+    document.getElementById('btn-habilitar-edicao-mat').classList.toggle('hidden', !isVisaoGestao);
 
-    document.getElementById('btn-salvar-materiais').classList.toggle('hidden', !NODE_PODE_EDITAR);
-    document.getElementById('box-select-rapido')?.classList.toggle('hidden', !NODE_PODE_EDITAR);
-    document.getElementById('form-add-registro').classList.toggle('hidden', !NODE_PODE_EDITAR);
+    atualizarControlesEdicaoModal(isVisaoGestao);
 
+    const isGestaoPerfil = APP.user.perfil === 'MASTER' || APP.user.perfil === 'OPERADOR';
     const footer = document.getElementById('det-footer');
     let botoes = `<span class="text-xs text-slate-500">Aberto em ${formatarDataHora(node.aberto_em)}</span><div class="flex gap-2">`;
     if (node.status === 'EM_ANDAMENTO') {
         botoes += `<button onclick="concluirNode('${node.id}')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow">Concluir e Validar Obra</button>`;
-    } else if (isGestao) {
+    } else if (isGestaoPerfil) {
         botoes += `<button onclick="reabrirNode('${node.id}')" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs font-bold rounded-lg shadow">Reabrir Atividade</button>`;
     }
     botoes += `<button onclick="fecharModal('modal-detalhes')" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold rounded-lg">Fechar</button></div>`;
@@ -183,16 +190,36 @@ async function abrirDetalhesNode(nodeId) {
     await Promise.all([carregarMateriaisDoNode(nodeId), carregarRegistrosDoNode(nodeId)]);
 }
 
+function atualizarControlesEdicaoModal(forcarApenasMarcados = false) {
+    const filtroInput = document.getElementById('mat-filtro-lista');
+    const apenasMarcados = document.getElementById('mat-apenas-marcados');
+    if (filtroInput) filtroInput.value = '';
+    if (apenasMarcados) apenasMarcados.checked = forcarApenasMarcados || !NODE_PODE_EDITAR;
+
+    document.getElementById('btn-salvar-materiais').classList.toggle('hidden', !NODE_PODE_EDITAR);
+    document.getElementById('box-select-rapido')?.classList.toggle('hidden', !NODE_PODE_EDITAR);
+    document.getElementById('lbl-apenas-marcados')?.classList.toggle('hidden', !NODE_PODE_EDITAR);
+    document.getElementById('form-add-registro').classList.toggle('hidden', !NODE_PODE_EDITAR);
+}
+
+function habilitarEdicaoMateriaisGestao() {
+    NODE_PODE_EDITAR = true;
+    document.getElementById('btn-habilitar-edicao-mat').classList.add('hidden');
+    atualizarControlesEdicaoModal(false);
+    renderizarTabelaMateriais();
+    showToast('Modo edição habilitado. Você já pode inserir ou alterar materiais.', 'info');
+}
+
 function trocarAbaDetalhes(aba) {
     APP.abaModalAtual = aba;
     const isMat = aba === 'materiais';
     document.getElementById('det-conteudo-materiais').classList.toggle('hidden', !isMat);
     document.getElementById('det-conteudo-registros').classList.toggle('hidden', isMat);
     document.getElementById('det-tab-materiais').className = isMat
-        ? 'px-4 py-2 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-700'
+        ? 'px-4 py-2 text-sm font-bold border-b-2 border-blue-700 text-blue-800'
         : 'px-4 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800';
     document.getElementById('det-tab-registros').className = !isMat
-        ? 'px-4 py-2 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-700'
+        ? 'px-4 py-2 text-sm font-bold border-b-2 border-blue-700 text-blue-800'
         : 'px-4 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800';
 }
 
@@ -269,7 +296,6 @@ function onToggleMaterial(codSap, checked) {
     const item = MATERIAIS_STATE[codSap];
     if (!item) return;
 
-    // Apenas MASTER pode desmarcar (excluir) um material já salvo anteriormente
     if (!checked && item.ja_salvo && APP.user.perfil !== 'MASTER') {
         showToast('Apenas o perfil MASTER pode excluir materiais já salvos.', 'warn');
         const chk = document.getElementById(`chk-mat-${codSap}`);
@@ -280,7 +306,7 @@ function onToggleMaterial(codSap, checked) {
     item.marcado = checked;
     atualizarContadorMarcados();
     popularDropdownMateriais();
-    document.getElementById(`row-mat-${codSap}`)?.classList.toggle('bg-indigo-50/70', checked);
+    document.getElementById(`row-mat-${codSap}`)?.classList.toggle('bg-blue-50/70', checked);
 }
 
 function onChangeCampoMaterial(codSap, campo, valor) {
@@ -291,7 +317,7 @@ function onChangeCampoMaterial(codSap, campo, valor) {
         MATERIAIS_STATE[codSap].marcado = true;
         const chk = document.getElementById(`chk-mat-${codSap}`);
         if (chk) chk.checked = true;
-        document.getElementById(`row-mat-${codSap}`)?.classList.add('bg-indigo-50/70');
+        document.getElementById(`row-mat-${codSap}`)?.classList.add('bg-blue-50/70');
         atualizarContadorMarcados();
         popularDropdownMateriais();
     }
@@ -312,7 +338,7 @@ function renderizarTabelaMateriais() {
         .sort((a, b) => Number(b.marcado) - Number(a.marcado) || a.material.localeCompare(b.material));
 
     if (!lista.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="px-3 py-6 text-center text-slate-400">Nenhum material encontrado.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="px-3 py-6 text-center text-slate-400">Nenhum material informado até o momento.</td></tr>`;
         return;
     }
 
@@ -335,11 +361,11 @@ function renderizarTabelaMateriais() {
         }
 
         return `
-        <tr id="row-mat-${item.cod_sap}" class="hover:bg-slate-50 ${item.marcado ? 'bg-indigo-50/70' : ''}">
+        <tr id="row-mat-${item.cod_sap}" class="hover:bg-slate-50 ${item.marcado ? 'bg-blue-50/70' : ''}">
             <td class="px-3 py-2 text-center">
                 <input id="chk-mat-${item.cod_sap}" type="checkbox" ${item.marcado ? 'checked' : ''} ${dis}
                     onchange="onToggleMaterial('${item.cod_sap}', this.checked)"
-                    class="w-4 h-4 rounded text-indigo-600 cursor-pointer" />
+                    class="w-4 h-4 rounded text-blue-700 cursor-pointer" />
             </td>
             <td class="px-3 py-2 font-mono font-semibold text-slate-800 whitespace-nowrap">${item.cod_sap}</td>
             <td class="px-3 py-2 text-slate-800">${item.material}</td>
@@ -381,7 +407,6 @@ async function salvarMateriaisLote() {
     try {
         await carregarEstoqueAtivo();
 
-        // Se MASTER desmarcou itens já salvos, remove apenas os desmarcados
         if (APP.user.perfil === 'MASTER') {
             const paraRemover = Object.values(MATERIAIS_STATE).filter(m => m.ja_salvo && !m.marcado && m.id_salvo);
             for (const rem of paraRemover) {
@@ -389,7 +414,6 @@ async function salvarMateriaisLote() {
             }
         }
 
-        // Atualiza os já salvos (mantendo planilha_id original) e insere os novos (amarrando à planilha ativa)
         for (const item of selecionados) {
             const consumo = parseFloat(item.qtd_consumo);
             const descarte = item.qtd_descarte.trim() === '' ? null : parseFloat(item.qtd_descarte);
@@ -526,10 +550,7 @@ async function concluirNode(nodeId) {
         status: 'CONCLUIDA', concluido_em: agora, validado_por: APP.user.nome, atualizado_em: agora
     }).eq('id', nodeId);
 
-    if (error) {
-        showToast('Erro ao concluir.', 'error');
-        return;
-    }
+    if (error) return showToast('Erro ao concluir.', 'error');
 
     await registrarAuditoria({
         nodeId, nodeCodigo: node?.node || '', acao: 'CONCLUSAO',
