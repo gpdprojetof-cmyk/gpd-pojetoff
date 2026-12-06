@@ -1,9 +1,10 @@
 // ============================================================================
-// GPD - PROJETO F | MODO GESTÃO (PAINEL, ESTOQUE, AUDITORIA, USUÁRIOS, OPÇÕES)
+// GPD - PROJETO F | MODO GESTÃO (v3 - Estilo GPD Procisa)
 // ============================================================================
 let AUDITORIA_CACHE = [];
 let ESTOQUE_TABELA_CACHE = [];
 let ALERTAS_POR_NODE = {};
+let USUARIOS_CACHE = [];
 
 function trocarAbaGestao(aba) {
     ['painel', 'estoque', 'auditoria', 'usuarios', 'opcoes'].forEach(nome => {
@@ -11,8 +12,8 @@ function trocarAbaGestao(aba) {
         const btn = document.getElementById(`tab-btn-${nome}`);
         if (btn) {
             btn.className = nome === aba
-                ? 'px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white'
-                : 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50';
+                ? 'px-4 py-2 rounded-lg text-sm font-bold bg-blue-700 text-white shadow-sm'
+                : 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-blue-50';
             if ((nome === 'usuarios' || nome === 'opcoes') && APP.user.perfil !== 'MASTER') {
                 btn.classList.add('hidden');
             }
@@ -31,10 +32,7 @@ async function carregarPainelGestao() {
         sb.from('node_materiais').select('node_id').eq('alerta_estoque_zerado', true)
     ]);
 
-    if (error) {
-        showToast('Erro ao carregar painel de gestão.', 'error');
-        return;
-    }
+    if (error) return showToast('Erro ao carregar painel de gestão.', 'error');
 
     ALERTAS_POR_NODE = {};
     (alertas || []).forEach(a => {
@@ -96,10 +94,10 @@ function renderizarTabelaGestao() {
             : '';
 
         return `
-        <tr class="hover:bg-slate-50">
-            <td class="px-4 py-3 font-extrabold text-slate-900">${n.node}</td>
+        <tr class="hover:bg-blue-50/40">
+            <td class="px-4 py-3 font-extrabold text-blue-950">${n.node}</td>
             <td class="px-4 py-3">
-                <div class="font-semibold text-indigo-700 text-xs">${n.projeto}</div>
+                <div class="font-semibold text-blue-700 text-xs">${n.projeto}</div>
                 <div class="text-xs text-slate-500">${n.cidade}</div>
             </td>
             <td class="px-4 py-3">
@@ -111,7 +109,7 @@ function renderizarTabelaGestao() {
             <td class="px-4 py-3">${badgeDias(dias, n.status)}</td>
             <td class="px-4 py-3">${statusBadge}${alertaBadge}</td>
             <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
-                <button onclick="abrirDetalhesNode('${n.id}')" class="text-xs font-semibold text-indigo-600 hover:underline">Abrir</button>
+                <button onclick="abrirDetalhesNode('${n.id}')" class="text-xs font-bold text-blue-700 hover:underline">Visualizar</button>
                 <button onclick="abrirModalNode('${n.id}')" class="text-xs font-semibold text-slate-600 hover:underline">Editar</button>
                 ${n.status === 'CONCLUIDA' ? `<button onclick="reabrirNode('${n.id}')" class="text-xs font-semibold text-amber-600 hover:underline">Reabrir</button>` : ''}
                 ${isMaster ? `<button onclick="excluirNode('${n.id}', '${n.node}')" class="text-xs font-semibold text-red-600 hover:underline">Excluir</button>` : ''}
@@ -147,7 +145,7 @@ async function excluirNode(nodeId, nodeCodigo) {
 }
 
 // ============================================================================
-// ABA ESTOQUE / PLANILHAS (IMPORTAÇÃO XLS/XLSX + COMPARATIVO + BAIXAS)
+// ABA ESTOQUE / PLANILHAS
 // ============================================================================
 async function carregarAbaEstoque() {
     await carregarEstoqueAtivo();
@@ -204,7 +202,6 @@ async function importarPlanilhaEstoque() {
             return;
         }
 
-        // Busca posições da planilha ativa anterior para gerar comparativo
         const anteriorMap = {};
         if (APP.planilhaAtiva) {
             const { data: posAnt } = await sb.from('estoque_posicoes').select('cod_sap, qtd_planilha').eq('planilha_id', APP.planilhaAtiva.id);
@@ -221,7 +218,6 @@ async function importarPlanilhaEstoque() {
         }]).select().single();
         if (errPlan) throw errPlan;
 
-        // Salva posição para todos os itens do catálogo (os ausentes na planilha entram com 0)
         const posicoesInsert = APP.catalogo.map(cat => ({
             planilha_id: novaPlan.id,
             cod_sap: cat.cod_sap,
@@ -270,11 +266,7 @@ async function carregarComparativoPlanilha(planilhaId) {
         return {
             cod_sap: p.cod_sap,
             material: catMap[p.cod_sap] || p.cod_sap,
-            anterior,
-            atual,
-            delta: atual - anterior,
-            baixa,
-            saldo: atual - baixa
+            anterior, atual, delta: atual - anterior, baixa, saldo: atual - baixa
         };
     }).sort((a, b) => a.saldo - b.saldo);
 
@@ -305,13 +297,13 @@ function renderizarTabelaEstoque() {
             : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">DISPONÍVEL</span>`;
 
         return `
-        <tr class="hover:bg-slate-50">
+        <tr class="hover:bg-blue-50/40">
             <td class="px-4 py-2.5 font-mono font-semibold">${i.cod_sap}</td>
             <td class="px-4 py-2.5">${i.material}</td>
             <td class="px-4 py-2.5 text-right text-slate-500">${i.anterior}</td>
             <td class="px-4 py-2.5 text-right font-semibold">${i.atual}</td>
             <td class="px-4 py-2.5 text-right font-bold ${deltaCor}">${deltaTxt}</td>
-            <td class="px-4 py-2.5 text-right text-indigo-700 font-semibold">${i.baixa}</td>
+            <td class="px-4 py-2.5 text-right text-blue-700 font-semibold">${i.baixa}</td>
             <td class="px-4 py-2.5 text-right font-extrabold ${i.saldo <= 0 ? 'text-red-600' : 'text-slate-900'}">${i.saldo}</td>
             <td class="px-4 py-2.5 text-center">${sitBadge}</td>
         </tr>`;
@@ -381,20 +373,18 @@ function renderizarAuditoria() {
     }
 
     tbody.innerHTML = filtrados.map(a => `
-        <tr class="hover:bg-slate-50">
+        <tr class="hover:bg-blue-50/40">
             <td class="px-4 py-2.5 whitespace-nowrap text-slate-500">${formatarDataHora(a.criado_em)}</td>
-            <td class="px-4 py-2.5 font-bold text-slate-800">${a.node_codigo || '-'}</td>
+            <td class="px-4 py-2.5 font-bold text-blue-950">${a.node_codigo || '-'}</td>
             <td class="px-4 py-2.5">${a.usuario_nome} <span class="text-[10px] text-slate-400">(${a.perfil})</span></td>
-            <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 font-semibold">${a.acao}</span></td>
+            <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-900 font-semibold">${a.acao}</span></td>
             <td class="px-4 py-2.5 text-slate-700">${a.resumo}</td>
         </tr>`).join('');
 }
 
 // ============================================================================
-// USUÁRIOS (EXCLUSIVO MASTER — MATRÍCULA, NOME, VISUALIZAR/EDITAR/EXCLUIR)
+// USUÁRIOS (EXCLUSIVO MASTER)
 // ============================================================================
-let USUARIOS_CACHE = [];
-
 async function carregarUsuarios() {
     if (APP.user.perfil !== 'MASTER') return;
     const { data, error } = await sb.from('usuarios').select('*').order('nome');
@@ -403,8 +393,8 @@ async function carregarUsuarios() {
 
     const tbody = document.getElementById('gestao-tbody-usuarios');
     tbody.innerHTML = USUARIOS_CACHE.map(u => `
-        <tr class="hover:bg-slate-50">
-            <td class="px-4 py-2.5 font-mono font-bold text-slate-800">${u.matricula || u.login}</td>
+        <tr class="hover:bg-blue-50/40">
+            <td class="px-4 py-2.5 font-mono font-bold text-blue-950">${u.matricula || u.login}</td>
             <td class="px-4 py-2.5 font-medium">${u.nome}</td>
             <td class="px-4 py-2.5 font-mono text-xs text-slate-600">${u.senha}</td>
             <td class="px-4 py-2.5 text-xs font-bold">${u.perfil}</td>
@@ -414,7 +404,7 @@ async function carregarUsuarios() {
                 </span>
             </td>
             <td class="px-4 py-2.5 text-right space-x-2 whitespace-nowrap">
-                <button onclick="editarUsuario('${u.id}')" class="text-xs font-semibold text-indigo-600 hover:underline">Editar</button>
+                <button onclick="editarUsuario('${u.id}')" class="text-xs font-bold text-blue-700 hover:underline">Editar</button>
                 <button onclick="alternarStatusUsuario('${u.id}', ${!u.ativo})" class="text-xs font-semibold text-amber-600 hover:underline">${u.ativo ? 'Desativar' : 'Ativar'}</button>
                 <button onclick="excluirUsuario('${u.id}', '${u.nome}')" class="text-xs font-semibold text-red-600 hover:underline">Excluir</button>
             </td>
@@ -446,8 +436,7 @@ async function salvarUsuario(e) {
     const editId = document.getElementById('usr-edit-id').value;
     const matricula = document.getElementById('usr-matricula').value.trim();
     const payload = {
-        matricula,
-        login: matricula,
+        matricula, login: matricula,
         nome: document.getElementById('usr-nome').value.trim(),
         senha: document.getElementById('usr-senha').value.trim(),
         perfil: document.getElementById('usr-perfil').value
@@ -498,13 +487,13 @@ function renderizarTabelaCatalogo() {
     }
 
     tbody.innerHTML = filtrados.map(c => `
-        <tr class="hover:bg-slate-50">
-            <td class="px-4 py-2.5 font-mono font-bold">${c.cod_sap}</td>
+        <tr class="hover:bg-blue-50/40">
+            <td class="px-4 py-2.5 font-mono font-bold text-blue-950">${c.cod_sap}</td>
             <td class="px-4 py-2.5">${c.material}</td>
             <td class="px-4 py-2.5">${c.local_descarga}</td>
             <td class="px-4 py-2.5">${c.projeto_padrao || '-'}</td>
             <td class="px-4 py-2.5 text-right space-x-2 whitespace-nowrap">
-                <button onclick="editarItemCatalogo('${c.cod_sap}')" class="text-xs font-semibold text-indigo-600 hover:underline">Editar</button>
+                <button onclick="editarItemCatalogo('${c.cod_sap}')" class="text-xs font-bold text-blue-700 hover:underline">Editar</button>
                 <button onclick="excluirItemCatalogo('${c.cod_sap}')" class="text-xs font-semibold text-red-600 hover:underline">Excluir</button>
             </td>
         </tr>`).join('');
@@ -572,7 +561,6 @@ async function excluirItemCatalogo(codSap) {
 
     const { error } = await sb.from('catalogo_materiais').delete().eq('cod_sap', codSap);
     if (error) {
-        // Se já foi usado em algum NODE, apenas desativa para não quebrar histórico
         const { error: errUpd } = await sb.from('catalogo_materiais').update({ ativo: false }).eq('cod_sap', codSap);
         if (errUpd) return showToast('Erro ao remover código SAP.', 'error');
         showToast('Código SAP desativado (possui histórico em obras).', 'info');
