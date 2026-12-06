@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GPD - Projeto F | PROCISA</title>
+    <title>GPD - Projeto F | Gestão de Produção Diária</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -16,16 +16,17 @@
     <datalist id="datalist-epos"></datalist>
 
     <!-- ===================================================================== -->
-    <!-- TELA DE LOGIN (ESTILO GPD PROCISA)                                    -->
+    <!-- TELA DE LOGIN (ESTILO GPD ORIGINAL)                                   -->
     <!-- ===================================================================== -->
-    <div id="tela-login" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-950 via-blue-900 to-blue-800">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 border-t-4 border-blue-700">
+    <div id="tela-login" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#0f2366] via-[#16348c] to-[#1e40af]">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 border-t-4 border-cyan-400">
             <div class="text-center mb-6">
-                <span class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold tracking-wider uppercase bg-blue-100 text-blue-900 mb-2">
-                    GPD - PROJETO F
-                </span>
-                <h1 class="text-2xl font-extrabold text-blue-950">Validação de Materiais</h1>
-                <p class="text-sm text-slate-500 mt-1">Gestão de Produção • NODE / SAR • PROCISA</p>
+                <div class="inline-flex items-center gap-2 mb-2">
+                    <span class="px-2.5 py-0.5 rounded bg-cyan-400 text-slate-900 font-extrabold text-xs tracking-wider">GPD</span>
+                    <span class="px-2.5 py-0.5 rounded bg-blue-100 text-blue-900 font-extrabold text-xs tracking-wider">PROJETO F</span>
+                </div>
+                <h1 class="text-2xl font-extrabold text-[#142c7a]">Gestão de Produção Diária</h1>
+                <p class="text-xs text-slate-500 mt-1">Validação de Materiais NODE / SAR • PROCISA RJ</p>
             </div>
             <form onsubmit="fazerLogin(event)" class="space-y-4">
                 <div>
@@ -41,7 +42,7 @@
                         placeholder="••••••••" />
                 </div>
                 <button id="btn-login" type="submit"
-                    class="w-full py-2.5 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-lg shadow transition">
+                    class="w-full py-2.5 bg-[#16348c] hover:bg-[#1e40af] text-white font-bold rounded-lg shadow transition">
                     Entrar no Sistema
                 </button>
             </form>
@@ -49,50 +50,132 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- TELA DE BOAS-VINDAS (APÓS LOGIN E ANTES DE ABRIR A FERRAMENTA)        -->
+    <!-- TELA DE BOAS-VINDAS                                                   -->
     <!-- ===================================================================== -->
-    <div id="tela-boas-vindas" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-br from-blue-950 via-blue-900 to-blue-800 text-white">
+    <div id="tela-boas-vindas" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-br from-[#0f2366] via-[#16348c] to-[#1e40af] text-white">
         <div class="text-center space-y-4 max-w-lg">
-            <span class="inline-block px-4 py-1 rounded-full text-xs font-extrabold tracking-widest uppercase bg-blue-700/80 border border-blue-400/40">
-                GPD - PROJETO F • PROCISA
-            </span>
+            <div class="inline-flex items-center gap-2">
+                <span class="px-3 py-1 rounded bg-cyan-400 text-slate-900 font-extrabold text-xs">GPD</span>
+                <span class="text-xs font-bold tracking-widest uppercase text-blue-200">PROJETO F • PROCISA RJ</span>
+            </div>
             <h2 id="bv-nome" class="text-3xl sm:text-4xl font-extrabold tracking-tight">Bem-vindo!</h2>
-            <p id="bv-perfil" class="text-sm text-blue-200">Carregando informações...</p>
+            <p id="bv-perfil" class="text-sm text-blue-200">Carregando painel...</p>
             <div class="flex justify-center pt-2">
-                <div class="w-9 h-9 border-4 border-blue-300/40 border-t-white rounded-full animate-spin"></div>
+                <div class="w-9 h-9 border-4 border-cyan-300/40 border-t-white rounded-full animate-spin"></div>
             </div>
         </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- APLICAÇÃO PRINCIPAL (FULL WIDTH - ESTILO GPD)                         -->
+    <!-- APLICAÇÃO PRINCIPAL (PADRÃO VISUAL GPD ORIGINAL)                      -->
     <!-- ===================================================================== -->
     <div id="tela-app" class="hidden min-h-screen flex flex-col w-full">
 
-        <!-- HEADER FIXO AZUL PROCISA -->
-        <header class="bg-blue-900 text-white shadow-md sticky top-0 z-30 w-full border-b-2 border-blue-700">
-            <div class="w-full px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="bg-blue-700 border border-blue-500 px-3 py-1 rounded-lg font-extrabold text-sm tracking-wide shadow-sm">
-                        GPD - PROJETO F
+        <!-- CABEÇALHO SUPERIOR AZUL GPD -->
+        <header class="bg-gradient-to-r from-[#132b75] via-[#183796] to-[#132b75] text-white shadow-lg w-full">
+            <div class="w-full px-4 sm:px-6 pt-3 pb-2 flex flex-wrap items-start justify-between gap-3">
+                <!-- Esquerda: Logo + Título -->
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-cyan-400 text-[#0f2366] font-extrabold text-xs px-2 py-0.5 rounded shadow-sm">GPD</span>
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">Gestão de Produção Diária <span class="text-cyan-300 text-sm font-bold">• Projeto F</span></h1>
                     </div>
-                    <span class="text-xs text-blue-200 hidden sm:inline font-medium">Validação de Materiais • NODE / SAR</span>
+                    <p class="text-[11px] text-blue-200 mt-0.5">Painel Gerencial - Validação de Materiais NODE / SAR • PROCISA RJ</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                    <button id="btn-alternar-visao" onclick="alternarVisaoOperador()"
-                        class="hidden px-3 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 rounded-lg transition shadow-sm">
-                        Ir para Modo Campo
-                    </button>
-                    <span id="header-user-perfil"></span>
-                    <span id="header-user-name" class="text-xs sm:text-sm font-semibold text-white"></span>
-                    <button onclick="abrirModalMinhaSenha()"
-                        class="px-2.5 py-1.5 text-xs font-semibold bg-blue-800 hover:bg-blue-700 border border-blue-600 rounded-lg transition">
-                        Alterar Senha
-                    </button>
-                    <button onclick="sairSistema()"
-                        class="px-3 py-1.5 text-xs font-semibold bg-blue-950 hover:bg-red-600 rounded-lg transition">
-                        Sair
-                    </button>
+
+                <!-- Direita: Usuário, Toggle Modo Campo/Gestor, Créditos, Sair -->
+                <div class="flex flex-col items-end gap-1.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="bg-[#0d1e54] border border-blue-700/80 px-3 py-1 rounded-full text-xs flex items-center gap-1.5">
+                            <span id="header-user-name" class="text-blue-100 font-medium"></span>
+                            <span id="header-user-perfil"></span>
+                        </div>
+                        <!-- Botão alternar visão (mantido ID para compatibilidade com config.js) -->
+                        <button id="btn-alternar-visao" onclick="alternarVisaoOperador()"
+                            class="hidden bg-white text-[#132b75] hover:bg-cyan-50 px-3 py-1 rounded-full text-xs font-extrabold shadow-sm transition">
+                            Ir para Modo Campo
+                        </button>
+                    </div>
+                    <p class="text-[10px] italic text-blue-200/90">Desenvolvido por Leonardo Simões de Almeida</p>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="abrirModalMinhaSenha()"
+                            class="px-2.5 py-1 text-[11px] font-semibold bg-[#0d1e54] hover:bg-blue-800 border border-blue-600/70 rounded-md transition">
+                            Alterar Senha
+                        </button>
+                        <button onclick="sairSistema()"
+                            class="px-3 py-1 text-[11px] font-bold bg-red-600 hover:bg-red-700 rounded-md shadow-sm transition">
+                            Sair / Bloquear
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BARRA DE FERRAMENTAS GESTÃO (DENTRO DO HEADER AZUL COMO NO GPD ORIGINAL) -->
+            <div id="gestao-header-controls" class="hidden w-full px-4 sm:px-6 pb-3 space-y-2 border-t border-blue-800/70 pt-2.5">
+                <!-- Linha 1: Busca + Ações Coloridas -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <input id="gestao-busca" type="text" oninput="renderizarTabelaGestao()"
+                        placeholder="🔍 Pesquisar por NODE/ID, líder, EPO, cidade, fiscal..."
+                        class="w-full sm:w-80 px-3.5 py-1.5 rounded-lg text-xs text-slate-800 bg-white outline-none focus:ring-2 focus:ring-cyan-400 shadow-sm" />
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="bg-[#08241d] border border-emerald-500/60 text-emerald-300 px-3 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            AO VIVO (Real-Time): <span id="relogio-ao-vivo">--:--:--</span>
+                        </div>
+                        <button onclick="abrirModalNode(null)"
+                            class="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-lg shadow-sm transition">
+                            + Incluir NODE / SAR
+                        </button>
+                        <button onclick="exportarCarregamentoMassivo()"
+                            class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition">
+                            Baixar Carregamento Massivo (Excel)
+                        </button>
+                        <button onclick="carregarPainelGestao()"
+                            class="px-3 py-1.5 bg-cyan-500 hover:bg-cyan-600 text-slate-950 text-xs font-extrabold rounded-lg shadow-sm transition">
+                            Atualizar Registros
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Linha 2: Barra Escura de Período + Filtros -->
+                <div class="bg-[#0d1f59]/90 border border-blue-800/80 rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[11px] font-extrabold text-amber-400 mr-1">⚡ PERÍODO:</span>
+                        <button onclick="selecionarPeriodoGestao('HOJE')" id="per-HOJE"
+                            class="px-2.5 py-1 rounded text-[11px] font-bold bg-blue-900/80 hover:bg-blue-800 text-blue-100">Hoje</button>
+                        <button onclick="selecionarPeriodoGestao('ONTEM')" id="per-ONTEM"
+                            class="px-2.5 py-1 rounded text-[11px] font-bold bg-blue-900/80 hover:bg-blue-800 text-blue-100">Ontem</button>
+                        <button onclick="selecionarPeriodoGestao('7DIAS')" id="per-7DIAS"
+                            class="px-2.5 py-1 rounded text-[11px] font-bold bg-blue-900/80 hover:bg-blue-800 text-blue-100">7 Dias</button>
+                        <button onclick="selecionarPeriodoGestao('MES')" id="per-MES"
+                            class="px-2.5 py-1 rounded text-[11px] font-bold bg-blue-900/80 hover:bg-blue-800 text-blue-100">Este Mês</button>
+                        <button onclick="selecionarPeriodoGestao('TUDO')" id="per-TUDO"
+                            class="px-2.5 py-1 rounded text-[11px] font-extrabold bg-cyan-400 text-slate-950 shadow-sm">Tudo</button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <div class="flex items-center gap-1 bg-white text-slate-700 px-2 py-1 rounded-md">
+                            <span class="text-[10px] font-bold text-slate-500">De:</span>
+                            <input id="gestao-data-de" type="date" onchange="aplicarFiltroDataCustom()" class="text-xs outline-none bg-transparent" />
+                        </div>
+                        <div class="flex items-center gap-1 bg-white text-slate-700 px-2 py-1 rounded-md">
+                            <span class="text-[10px] font-bold text-slate-500">Até:</span>
+                            <input id="gestao-data-ate" type="date" onchange="aplicarFiltroDataCustom()" class="text-xs outline-none bg-transparent" />
+                        </div>
+                        <select id="gestao-filtro-projeto" onchange="renderizarTabelaGestao()"
+                            class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-white text-slate-800 outline-none">
+                            <option value="TODOS">Todos os Projetos</option>
+                            <option value="PROJETO F">NODES (PROJETO F)</option>
+                            <option value="SAR MDU">SAR (SAR MDU)</option>
+                        </select>
+                        <select id="gestao-filtro-status" onchange="renderizarTabelaGestao()"
+                            class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-white text-slate-800 outline-none">
+                            <option value="TODOS">Todos os Status</option>
+                            <option value="EM_ANDAMENTO">Em Andamento</option>
+                            <option value="CONCLUIDA">Concluída</option>
+                        </select>
+                    </div>
                 </div>
             </div>
         </header>
@@ -103,7 +186,7 @@
         <main id="view-campo" class="hidden w-full px-4 sm:px-6 py-5 space-y-5 flex-1">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-xl font-extrabold text-blue-950">Atividades em Campo (NODE OU SAR)</h2>
+                    <h2 class="text-xl font-extrabold text-[#142c7a]">Atividades em Campo (NODE OU SAR)</h2>
                     <p class="text-xs text-slate-500">Visualize e lance materiais em qualquer atividade aberta, adicione registros e valide ao concluir.</p>
                 </div>
                 <div class="flex gap-2">
@@ -112,16 +195,15 @@
                         Atualizar
                     </button>
                     <button onclick="abrirModalNode(null)"
-                        class="px-4 py-2 text-sm font-bold bg-blue-700 hover:bg-blue-800 text-white rounded-lg shadow">
+                        class="px-4 py-2 text-sm font-bold bg-[#16348c] hover:bg-[#1e40af] text-white rounded-lg shadow">
                         + Abrir NODE OU SAR
                     </button>
                 </div>
             </div>
 
-            <!-- FILTROS CAMPO (BUSCA + PROJETO + STATUS) -->
             <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200 flex flex-wrap gap-2 items-center">
                 <input id="campo-busca" type="text" oninput="renderizarListaCampo()"
-                    placeholder="Buscar por NODE/ID, líder, cidade, EPO ou fiscal..."
+                    placeholder="🔍 Buscar por NODE/ID, líder, cidade, EPO ou fiscal..."
                     class="flex-1 min-w-[200px] px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-600" />
                 <select id="campo-filtro-projeto" onchange="renderizarListaCampo()"
                     class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white font-medium">
@@ -141,306 +223,274 @@
         </main>
 
         <!-- ================================================================= -->
-        <!-- MODO GESTÃO (100% LARGURA DA TELA - ESTILO GPD)                   -->
+        <!-- MODO GESTÃO (BARRA DE ABAS BRANCA + CONTEÚDO FULL WIDTH)          -->
         <!-- ================================================================= -->
-        <main id="view-gestao" class="hidden w-full px-4 sm:px-6 py-4 space-y-5 flex-1">
+        <main id="view-gestao" class="hidden w-full flex-1 flex flex-col">
 
-            <!-- NAVEGAÇÃO DE ABAS GESTÃO -->
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-300 pb-3">
-                <div class="flex flex-wrap gap-2">
-                    <button id="tab-btn-painel" onclick="trocarAbaGestao('painel')"
-                        class="px-4 py-2 rounded-lg text-sm font-bold bg-blue-700 text-white shadow-sm">
-                        Painel NODE / SAR
-                    </button>
-                    <button id="tab-btn-estoque" onclick="trocarAbaGestao('estoque')"
-                        class="px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-blue-50">
-                        Estoque / Planilhas
-                    </button>
-                    <button id="tab-btn-auditoria" onclick="trocarAbaGestao('auditoria')"
-                        class="px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-blue-50">
-                        Auditoria
-                    </button>
-                    <button id="tab-btn-usuarios" onclick="trocarAbaGestao('usuarios')"
-                        class="px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-blue-50">
-                        Usuários
-                    </button>
-                    <button id="tab-btn-opcoes" onclick="trocarAbaGestao('opcoes')"
-                        class="px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-blue-50">
-                        Opções (SAP)
-                    </button>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <button onclick="abrirModalNode(null)"
-                        class="px-3.5 py-2 text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white rounded-lg shadow">
-                        + Incluir NODE OU SAR
-                    </button>
-                    <button onclick="exportarCarregamentoMassivo()"
-                        class="px-3.5 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow">
-                        Exportar Carregamento Massivo (.xlsx)
-                    </button>
-                </div>
+            <!-- BARRA BRANCA DE ABAS ESTILO GPD -->
+            <div class="bg-white border-b border-slate-200 px-4 sm:px-6 py-2.5 flex flex-wrap items-center gap-2 shadow-sm">
+                <button id="tab-btn-painel" onclick="trocarAbaGestao('painel')"
+                    class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#16348c] text-white shadow-sm">
+                    Atividades (<span id="badge-ativas-tab">0</span> ativas)
+                </button>
+                <button id="tab-btn-estoque" onclick="trocarAbaGestao('estoque')"
+                    class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+                    Estoque / Planilhas
+                </button>
+                <button id="tab-btn-auditoria" onclick="trocarAbaGestao('auditoria')"
+                    class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+                    Auditoria
+                </button>
+                <button id="tab-btn-usuarios" onclick="trocarAbaGestao('usuarios')"
+                    class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+                    Usuários
+                </button>
+                <button id="tab-btn-opcoes" onclick="trocarAbaGestao('opcoes')"
+                    class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+                    Opções (SAP)
+                </button>
             </div>
 
-            <!-- ABA 1: PAINEL DE NODES -->
-            <section id="gestao-aba-painel" class="space-y-4">
-                <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
-                    <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-blue-700">
-                        <p class="text-xs font-bold text-slate-500 uppercase">Total NODE/SAR</p>
-                        <p id="kpi-total" class="text-2xl font-extrabold text-blue-950 mt-1">0</p>
+            <div class="w-full px-4 sm:px-6 py-4 space-y-4 flex-1">
+                <!-- ABA 1: PAINEL DE ATIVIDADES -->
+                <section id="gestao-aba-painel" class="space-y-4">
+                    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+                        <div class="bg-white p-3.5 rounded-xl shadow-sm border-l-4 border-[#16348c]">
+                            <p class="text-[11px] font-bold text-slate-500 uppercase">Total NODE/SAR</p>
+                            <p id="kpi-total" class="text-2xl font-extrabold text-[#142c7a] mt-0.5">0</p>
+                        </div>
+                        <div class="bg-white p-3.5 rounded-xl shadow-sm border-l-4 border-amber-500">
+                            <p class="text-[11px] font-bold text-amber-600 uppercase">Em Andamento</p>
+                            <p id="kpi-abertos" class="text-2xl font-extrabold text-amber-600 mt-0.5">0</p>
+                        </div>
+                        <div class="bg-white p-3.5 rounded-xl shadow-sm border-l-4 border-emerald-600">
+                            <p class="text-[11px] font-bold text-emerald-600 uppercase">Concluídos</p>
+                            <p id="kpi-concluidos" class="text-2xl font-extrabold text-emerald-600 mt-0.5">0</p>
+                        </div>
+                        <div class="bg-white p-3.5 rounded-xl shadow-sm border-l-4 border-red-600">
+                            <p class="text-[11px] font-bold text-red-600 uppercase">Abertos ≥ 7 dias</p>
+                            <p id="kpi-atrasados" class="text-2xl font-extrabold text-red-600 mt-0.5">0</p>
+                        </div>
+                        <div class="bg-white p-3.5 rounded-xl shadow-sm border-l-4 border-orange-500">
+                            <p class="text-[11px] font-bold text-orange-600 uppercase">Alertas Estoque Zerado</p>
+                            <p id="kpi-zerados" class="text-2xl font-extrabold text-orange-600 mt-0.5">0</p>
+                        </div>
                     </div>
-                    <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-amber-500">
-                        <p class="text-xs font-bold text-amber-600 uppercase">Em Andamento</p>
-                        <p id="kpi-abertos" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
-                    </div>
-                    <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-emerald-600">
-                        <p class="text-xs font-bold text-emerald-600 uppercase">Concluídos</p>
-                        <p id="kpi-concluidos" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
-                    </div>
-                    <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-red-600">
-                        <p class="text-xs font-bold text-red-600 uppercase">Abertos ≥ 7 dias</p>
-                        <p id="kpi-atrasados" class="text-2xl font-extrabold text-red-600 mt-1">0</p>
-                    </div>
-                    <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-orange-500">
-                        <p class="text-xs font-bold text-orange-600 uppercase">Alertas Estoque Zerado</p>
-                        <p id="kpi-zerados" class="text-2xl font-extrabold text-orange-600 mt-1">0</p>
-                    </div>
-                </div>
 
-                <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200 flex flex-wrap gap-2 items-center">
-                    <input id="gestao-busca" type="text" oninput="renderizarTabelaGestao()"
-                        placeholder="Buscar NODE/ID, líder, EPO, cidade ou fiscal..."
-                        class="flex-1 min-w-[220px] px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-600" />
-                    <select id="gestao-filtro-status" onchange="renderizarTabelaGestao()"
-                        class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
-                        <option value="TODOS">Todos Status</option>
-                        <option value="EM_ANDAMENTO">Em Andamento</option>
-                        <option value="CONCLUIDA">Concluída</option>
-                    </select>
-                    <select id="gestao-filtro-projeto" onchange="renderizarTabelaGestao()"
-                        class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
-                        <option value="TODOS">Todos Projetos</option>
-                        <option value="PROJETO F">NODES (PROJETO F)</option>
-                        <option value="SAR MDU">SAR (SAR MDU)</option>
-                    </select>
-                    <button onclick="carregarPainelGestao()"
-                        class="px-3 py-2 text-xs font-semibold bg-blue-50 text-blue-900 hover:bg-blue-100 rounded-lg border border-blue-200">
-                        Atualizar
-                    </button>
-                </div>
-
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-                    <table class="w-full text-sm text-left">
-                        <thead class="bg-blue-50 text-xs uppercase text-blue-900 border-b border-blue-200">
-                            <tr>
-                                <th class="px-4 py-3">NODE / ID</th>
-                                <th class="px-4 py-3">Projeto / Cidade</th>
-                                <th class="px-4 py-3">Líder / EPO</th>
-                                <th class="px-4 py-3">Fiscal</th>
-                                <th class="px-4 py-3">Abertura</th>
-                                <th class="px-4 py-3">Dias Aberto</th>
-                                <th class="px-4 py-3">Status / Alertas</th>
-                                <th class="px-4 py-3 text-right">Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody id="gestao-tbody-nodes" class="divide-y divide-slate-100"></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- ABA 2: ESTOQUE / PLANILHAS -->
-            <section id="gestao-aba-estoque" class="hidden space-y-4">
-                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                        <h3 class="text-base font-bold text-blue-950">Importar Posição de Estoque (.xls / .xlsx)</h3>
-                        <p class="text-xs text-slate-500">
-                            Itens não cadastrados na ferramenta são desconsiderados. Cada carga gera histórico e comparativo mantendo as baixas das planilhas anteriores.
-                        </p>
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-blue-50 text-xs uppercase text-[#142c7a] border-b border-blue-200">
+                                <tr>
+                                    <th class="px-4 py-3">NODE / ID</th>
+                                    <th class="px-4 py-3">Projeto / Cidade</th>
+                                    <th class="px-4 py-3">Líder / EPO</th>
+                                    <th class="px-4 py-3">Fiscal</th>
+                                    <th class="px-4 py-3">Abertura</th>
+                                    <th class="px-4 py-3">Dias Aberto</th>
+                                    <th class="px-4 py-3">Status / Alertas</th>
+                                    <th class="px-4 py-3 text-right">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gestao-tbody-nodes" class="divide-y divide-slate-100"></tbody>
+                        </table>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <input id="input-planilha-estoque" type="file" accept=".xls,.xlsx"
-                            class="text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-blue-700 file:text-white file:font-semibold" />
-                        <button id="btn-importar-estoque" onclick="importarPlanilhaEstoque()"
-                            class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow">
-                            Carregar Planilha
-                        </button>
-                    </div>
-                </div>
+                </section>
 
-                <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200 flex flex-wrap gap-2 items-center">
-                    <label class="text-xs font-bold text-slate-600">Planilha:</label>
-                    <select id="select-planilha-historico" onchange="carregarComparativoPlanilha(this.value)"
-                        class="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white min-w-[260px]"></select>
-                    <input id="estoque-busca" type="text" oninput="renderizarTabelaEstoque()"
-                        placeholder="Filtrar Cód. SAP ou material..."
-                        class="flex-1 min-w-[200px] px-3 py-2 border border-slate-300 rounded-lg text-xs" />
-                    <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-orange-700 cursor-pointer px-2">
-                        <input id="estoque-apenas-zerados" type="checkbox" onchange="renderizarTabelaEstoque()" class="w-4 h-4" />
-                        Apenas zerados/negativos
-                    </label>
-                </div>
-
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-                    <table class="w-full text-xs text-left">
-                        <thead class="bg-blue-50 uppercase text-blue-900 border-b border-blue-200">
-                            <tr>
-                                <th class="px-4 py-3">Cód. SAP</th>
-                                <th class="px-4 py-3">Material</th>
-                                <th class="px-4 py-3 text-right">Planilha Anterior</th>
-                                <th class="px-4 py-3 text-right">Planilha Atual</th>
-                                <th class="px-4 py-3 text-right">Comparativo (Δ)</th>
-                                <th class="px-4 py-3 text-right">Baixas Vinculadas</th>
-                                <th class="px-4 py-3 text-right">Saldo Disponível</th>
-                                <th class="px-4 py-3 text-center">Situação</th>
-                            </tr>
-                        </thead>
-                        <tbody id="gestao-tbody-estoque" class="divide-y divide-slate-100"></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- ABA 3: AUDITORIA -->
-            <section id="gestao-aba-auditoria" class="hidden space-y-4">
-                <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200 flex flex-wrap gap-2">
-                    <input id="audit-busca" type="text" oninput="renderizarAuditoria()"
-                        placeholder="Filtrar por NODE/ID, usuário ou resumo..."
-                        class="flex-1 min-w-[220px] px-3 py-2 border border-slate-300 rounded-lg text-sm" />
-                    <select id="audit-acao" onchange="renderizarAuditoria()"
-                        class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
-                        <option value="TODOS">Todas as Ações</option>
-                        <option value="ABERTURA">Abertura</option>
-                        <option value="INCLUSAO_GESTAO">Inclusão Gestão</option>
-                        <option value="MATERIAL_ADD">Material Atualizado</option>
-                        <option value="REGISTRO_ADD">Registro / Pendência</option>
-                        <option value="CONCLUSAO">Conclusão</option>
-                        <option value="EDICAO_GESTAO">Edição Gestão</option>
-                        <option value="REABERTURA">Reabertura</option>
-                        <option value="ESTOQUE_UPLOAD">Carga de Estoque</option>
-                        <option value="CATALOGO_SAP">Catálogo SAP</option>
-                        <option value="EXCLUSAO">Exclusão</option>
-                    </select>
-                    <button onclick="carregarAuditoria()"
-                        class="px-3 py-2 text-xs font-semibold bg-blue-50 text-blue-900 hover:bg-blue-100 rounded-lg border border-blue-200">
-                        Atualizar
-                    </button>
-                </div>
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-                    <table class="w-full text-xs text-left">
-                        <thead class="bg-blue-50 uppercase text-blue-900 border-b border-blue-200">
-                            <tr>
-                                <th class="px-4 py-3">Data/Hora</th>
-                                <th class="px-4 py-3">NODE/ID</th>
-                                <th class="px-4 py-3">Usuário</th>
-                                <th class="px-4 py-3">Ação</th>
-                                <th class="px-4 py-3">Resumo</th>
-                            </tr>
-                        </thead>
-                        <tbody id="gestao-tbody-auditoria" class="divide-y divide-slate-100"></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- ABA 4: USUÁRIOS (EXCLUSIVO MASTER) -->
-            <section id="gestao-aba-usuarios" class="hidden space-y-4">
-                <form onsubmit="salvarUsuario(event)" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
-                    <input type="hidden" id="usr-edit-id" />
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Matrícula *</label>
-                        <input id="usr-matricula" type="text" required placeholder="Ex: 102030" class="w-full px-3 py-2 border rounded-lg text-sm" />
+                <!-- ABA 2: ESTOQUE / PLANILHAS -->
+                <section id="gestao-aba-estoque" class="hidden space-y-4">
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-base font-bold text-[#142c7a]">Importar Posição de Estoque (.xls / .xlsx)</h3>
+                            <p class="text-xs text-slate-500">
+                                Itens não cadastrados na ferramenta são desconsiderados. Cada carga gera histórico e comparativo mantendo as baixas das planilhas anteriores.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input id="input-planilha-estoque" type="file" accept=".xls,.xlsx"
+                                class="text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-[#16348c] file:text-white file:font-semibold" />
+                            <button id="btn-importar-estoque" onclick="importarPlanilhaEstoque()"
+                                class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow">
+                                Carregar Planilha
+                            </button>
+                        </div>
                     </div>
-                    <div class="md:col-span-2">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nome Completo *</label>
-                        <input id="usr-nome" type="text" required placeholder="Nome do colaborador" class="w-full px-3 py-2 border rounded-lg text-sm" />
+
+                    <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200 flex flex-wrap gap-2 items-center">
+                        <label class="text-xs font-bold text-slate-600">Planilha:</label>
+                        <select id="select-planilha-historico" onchange="carregarComparativoPlanilha(this.value)"
+                            class="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white min-w-[260px]"></select>
+                        <input id="estoque-busca" type="text" oninput="renderizarTabelaEstoque()"
+                            placeholder="Filtrar Cód. SAP ou material..."
+                            class="flex-1 min-w-[200px] px-3 py-2 border border-slate-300 rounded-lg text-xs" />
+                        <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-orange-700 cursor-pointer px-2">
+                            <input id="estoque-apenas-zerados" type="checkbox" onchange="renderizarTabelaEstoque()" class="w-4 h-4" />
+                            Apenas zerados/negativos
+                        </label>
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Senha *</label>
-                        <input id="usr-senha" type="text" required class="w-full px-3 py-2 border rounded-lg text-sm" />
+
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+                        <table class="w-full text-xs text-left">
+                            <thead class="bg-blue-50 uppercase text-[#142c7a] border-b border-blue-200">
+                                <tr>
+                                    <th class="px-4 py-3">Cód. SAP</th>
+                                    <th class="px-4 py-3">Material</th>
+                                    <th class="px-4 py-3 text-right">Planilha Anterior</th>
+                                    <th class="px-4 py-3 text-right">Planilha Atual</th>
+                                    <th class="px-4 py-3 text-right">Comparativo (Δ)</th>
+                                    <th class="px-4 py-3 text-right">Baixas Vinculadas</th>
+                                    <th class="px-4 py-3 text-right">Saldo Disponível</th>
+                                    <th class="px-4 py-3 text-center">Situação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gestao-tbody-estoque" class="divide-y divide-slate-100"></tbody>
+                        </table>
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Perfil *</label>
-                        <select id="usr-perfil" class="w-full px-3 py-2 border rounded-lg text-sm bg-white">
-                            <option value="CAMPO">CAMPO (Fiscal)</option>
-                            <option value="OPERADOR">OPERADOR</option>
-                            <option value="MASTER">MASTER</option>
+                </section>
+
+                <!-- ABA 3: AUDITORIA -->
+                <section id="gestao-aba-auditoria" class="hidden space-y-4">
+                    <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200 flex flex-wrap gap-2">
+                        <input id="audit-busca" type="text" oninput="renderizarAuditoria()"
+                            placeholder="Filtrar por NODE/ID, usuário ou resumo..."
+                            class="flex-1 min-w-[220px] px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+                        <select id="audit-acao" onchange="renderizarAuditoria()"
+                            class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                            <option value="TODOS">Todas as Ações</option>
+                            <option value="ABERTURA">Abertura</option>
+                            <option value="INCLUSAO_GESTAO">Inclusão Gestão</option>
+                            <option value="MATERIAL_ADD">Material Atualizado</option>
+                            <option value="REGISTRO_ADD">Registro / Pendência</option>
+                            <option value="CONCLUSAO">Conclusão</option>
+                            <option value="EDICAO_GESTAO">Edição Gestão</option>
+                            <option value="REABERTURA">Reabertura</option>
+                            <option value="ESTOQUE_UPLOAD">Carga de Estoque</option>
+                            <option value="CATALOGO_SAP">Catálogo SAP</option>
+                            <option value="EXCLUSAO">Exclusão</option>
                         </select>
-                    </div>
-                    <div class="flex gap-1">
-                        <button id="btn-salvar-usr" type="submit" class="flex-1 py-2 px-3 bg-blue-700 hover:bg-blue-800 text-white font-semibold rounded-lg text-xs">
-                            Salvar
-                        </button>
-                        <button type="button" onclick="limparFormUsuario()" class="py-2 px-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-lg text-xs">
-                            Limpar
+                        <button onclick="carregarAuditoria()"
+                            class="px-3 py-2 text-xs font-semibold bg-blue-50 text-[#142c7a] hover:bg-blue-100 rounded-lg border border-blue-200">
+                            Atualizar
                         </button>
                     </div>
-                </form>
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+                        <table class="w-full text-xs text-left">
+                            <thead class="bg-blue-50 uppercase text-[#142c7a] border-b border-blue-200">
+                                <tr>
+                                    <th class="px-4 py-3">Data/Hora</th>
+                                    <th class="px-4 py-3">NODE/ID</th>
+                                    <th class="px-4 py-3">Usuário</th>
+                                    <th class="px-4 py-3">Ação</th>
+                                    <th class="px-4 py-3">Resumo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gestao-tbody-auditoria" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </section>
 
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-                    <table class="w-full text-sm text-left">
-                        <thead class="bg-blue-50 text-xs uppercase text-blue-900 border-b border-blue-200">
-                            <tr>
-                                <th class="px-4 py-3">Matrícula</th>
-                                <th class="px-4 py-3">Nome</th>
-                                <th class="px-4 py-3">Senha (Master)</th>
-                                <th class="px-4 py-3">Perfil</th>
-                                <th class="px-4 py-3">Status</th>
-                                <th class="px-4 py-3 text-right">Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody id="gestao-tbody-usuarios" class="divide-y divide-slate-100"></tbody>
-                    </table>
-                </div>
-            </section>
+                <!-- ABA 4: USUÁRIOS (EXCLUSIVO MASTER) -->
+                <section id="gestao-aba-usuarios" class="hidden space-y-4">
+                    <form onsubmit="salvarUsuario(event)" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
+                        <input type="hidden" id="usr-edit-id" />
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Matrícula *</label>
+                            <input id="usr-matricula" type="text" required placeholder="Ex: 102030" class="w-full px-3 py-2 border rounded-lg text-sm" />
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nome Completo *</label>
+                            <input id="usr-nome" type="text" required placeholder="Nome do colaborador" class="w-full px-3 py-2 border rounded-lg text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Senha *</label>
+                            <input id="usr-senha" type="text" required class="w-full px-3 py-2 border rounded-lg text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Perfil *</label>
+                            <select id="usr-perfil" class="w-full px-3 py-2 border rounded-lg text-sm bg-white">
+                                <option value="CAMPO">CAMPO (Fiscal)</option>
+                                <option value="OPERADOR">OPERADOR</option>
+                                <option value="MASTER">MASTER</option>
+                            </select>
+                        </div>
+                        <div class="flex gap-1">
+                            <button id="btn-salvar-usr" type="submit" class="flex-1 py-2 px-3 bg-[#16348c] hover:bg-[#1e40af] text-white font-semibold rounded-lg text-xs">
+                                Salvar
+                            </button>
+                            <button type="button" onclick="limparFormUsuario()" class="py-2 px-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-lg text-xs">
+                                Limpar
+                            </button>
+                        </div>
+                    </form>
 
-            <!-- ABA 5: OPÇÕES / CATÁLOGO SAP (EXCLUSIVO MASTER) -->
-            <section id="gestao-aba-opcoes" class="hidden space-y-4">
-                <form onsubmit="salvarItemCatalogo(event)" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
-                    <input type="hidden" id="cat-edit-mode" value="0" />
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Cód. SAP *</label>
-                        <input id="cat-cod-sap" type="text" required placeholder="Ex: 22067373" class="w-full px-3 py-2 border rounded-lg text-sm font-mono" />
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-blue-50 text-xs uppercase text-[#142c7a] border-b border-blue-200">
+                                <tr>
+                                    <th class="px-4 py-3">Matrícula</th>
+                                    <th class="px-4 py-3">Nome</th>
+                                    <th class="px-4 py-3">Senha (Master)</th>
+                                    <th class="px-4 py-3">Perfil</th>
+                                    <th class="px-4 py-3">Status</th>
+                                    <th class="px-4 py-3 text-right">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gestao-tbody-usuarios" class="divide-y divide-slate-100"></tbody>
+                        </table>
                     </div>
-                    <div class="md:col-span-2">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Descrição do Material *</label>
-                        <input id="cat-material" type="text" required class="w-full px-3 py-2 border rounded-lg text-sm uppercase" />
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Local Descarga</label>
-                        <input id="cat-descarga" type="text" value="618414" required class="w-full px-3 py-2 border rounded-lg text-sm" />
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Projeto Padrão</label>
-                        <input id="cat-projeto" type="text" value="PROJETO F" class="w-full px-3 py-2 border rounded-lg text-sm uppercase" />
-                    </div>
-                    <div class="flex gap-1">
-                        <button type="submit" class="flex-1 py-2 px-3 bg-blue-700 hover:bg-blue-800 text-white font-semibold rounded-lg text-xs">
-                            Salvar SAP
-                        </button>
-                        <button type="button" onclick="limparFormCatalogo()" class="py-2 px-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-lg text-xs">
-                            Limpar
-                        </button>
-                    </div>
-                </form>
+                </section>
 
-                <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
-                    <input id="cat-busca" type="text" oninput="renderizarTabelaCatalogo()"
-                        placeholder="Filtrar catálogo por Cód. SAP ou descrição..."
-                        class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
-                </div>
+                <!-- ABA 5: OPÇÕES / CATÁLOGO SAP (EXCLUSIVO MASTER) -->
+                <section id="gestao-aba-opcoes" class="hidden space-y-4">
+                    <form onsubmit="salvarItemCatalogo(event)" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
+                        <input type="hidden" id="cat-edit-mode" value="0" />
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Cód. SAP *</label>
+                            <input id="cat-cod-sap" type="text" required placeholder="Ex: 22067373" class="w-full px-3 py-2 border rounded-lg text-sm font-mono" />
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Descrição do Material *</label>
+                            <input id="cat-material" type="text" required class="w-full px-3 py-2 border rounded-lg text-sm uppercase" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Local Descarga</label>
+                            <input id="cat-descarga" type="text" value="618414" required class="w-full px-3 py-2 border rounded-lg text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Projeto Padrão</label>
+                            <input id="cat-projeto" type="text" value="PROJETO F" class="w-full px-3 py-2 border rounded-lg text-sm uppercase" />
+                        </div>
+                        <div class="flex gap-1">
+                            <button type="submit" class="flex-1 py-2 px-3 bg-[#16348c] hover:bg-[#1e40af] text-white font-semibold rounded-lg text-xs">
+                                Salvar SAP
+                            </button>
+                            <button type="button" onclick="limparFormCatalogo()" class="py-2 px-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-lg text-xs">
+                                Limpar
+                            </button>
+                        </div>
+                    </form>
 
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-                    <table class="w-full text-xs text-left">
-                        <thead class="bg-blue-50 uppercase text-blue-900 border-b border-blue-200">
-                            <tr>
-                                <th class="px-4 py-3">Cód. SAP</th>
-                                <th class="px-4 py-3">Material</th>
-                                <th class="px-4 py-3">Local Descarga</th>
-                                <th class="px-4 py-3">Projeto Padrão</th>
-                                <th class="px-4 py-3 text-right">Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody id="gestao-tbody-catalogo" class="divide-y divide-slate-100"></tbody>
-                    </table>
-                </div>
-            </section>
+                    <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
+                        <input id="cat-busca" type="text" oninput="renderizarTabelaCatalogo()"
+                            placeholder="Filtrar catálogo por Cód. SAP ou descrição..."
+                            class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+                        <table class="w-full text-xs text-left">
+                            <thead class="bg-blue-50 uppercase text-[#142c7a] border-b border-blue-200">
+                                <tr>
+                                    <th class="px-4 py-3">Cód. SAP</th>
+                                    <th class="px-4 py-3">Material</th>
+                                    <th class="px-4 py-3">Local Descarga</th>
+                                    <th class="px-4 py-3">Projeto Padrão</th>
+                                    <th class="px-4 py-3 text-right">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gestao-tbody-catalogo" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
         </main>
     </div>
 
@@ -448,9 +498,9 @@
     <!-- MODAL: ABRIR / EDITAR NODE OU SAR                                     -->
     <!-- ===================================================================== -->
     <div id="modal-node" class="hidden fixed inset-0 z-40 bg-black/60 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 border-t-4 border-blue-700">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 border-t-4 border-[#16348c]">
             <div class="flex justify-between items-center mb-4">
-                <h3 id="modal-node-titulo" class="text-lg font-bold text-blue-950">Abrir NODE OU SAR</h3>
+                <h3 id="modal-node-titulo" class="text-lg font-bold text-[#142c7a]">Abrir NODE OU SAR</h3>
                 <button onclick="fecharModal('modal-node')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
             </div>
             <form onsubmit="salvarNode(event)" class="space-y-3">
@@ -492,7 +542,7 @@
                         Cancelar
                     </button>
                     <button type="submit"
-                        class="px-5 py-2 text-sm font-bold bg-blue-700 hover:bg-blue-800 text-white rounded-lg">
+                        class="px-5 py-2 text-sm font-bold bg-[#16348c] hover:bg-[#1e40af] text-white rounded-lg">
                         Salvar
                     </button>
                 </div>
@@ -504,11 +554,11 @@
     <!-- MODAL: DETALHES DO NODE OU SAR (MATERIAIS + REGISTROS)                -->
     <!-- ===================================================================== -->
     <div id="modal-detalhes" class="hidden fixed inset-0 z-40 bg-black/60 flex items-center justify-center p-2 sm:p-4">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col border-t-4 border-blue-700">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col border-t-4 border-[#16348c]">
             <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap justify-between items-start gap-3">
                 <div>
                     <div class="flex items-center gap-2">
-                        <h3 id="det-titulo" class="text-lg font-extrabold text-blue-950">NODE / ID</h3>
+                        <h3 id="det-titulo" class="text-lg font-extrabold text-[#142c7a]">NODE / ID</h3>
                         <span id="det-status-badge"></span>
                     </div>
                     <p id="det-subtitulo" class="text-xs text-slate-500 mt-1"></p>
@@ -519,7 +569,7 @@
             <div class="px-4 sm:px-5 pt-3 border-b border-slate-200 flex justify-between items-center gap-2">
                 <div class="flex gap-2">
                     <button id="det-tab-materiais" onclick="trocarAbaDetalhes('materiais')"
-                        class="px-4 py-2 text-sm font-bold border-b-2 border-blue-700 text-blue-800">
+                        class="px-4 py-2 text-sm font-bold border-b-2 border-[#16348c] text-[#142c7a]">
                         Materiais Utilizados
                     </button>
                     <button id="det-tab-registros" onclick="trocarAbaDetalhes('registros')"
@@ -527,7 +577,6 @@
                         Registros / Pendências
                     </button>
                 </div>
-                <!-- Botão Editar Materiais (exclusivo Gestão em modo visualização) -->
                 <button id="btn-habilitar-edicao-mat" type="button" onclick="habilitarEdicaoMateriaisGestao()"
                     class="hidden mb-1.5 px-3.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs font-bold rounded-lg shadow-sm">
                     Editar Materiais
@@ -535,11 +584,10 @@
             </div>
 
             <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
-                <!-- SUB-ABA MATERIAIS -->
                 <div id="det-conteudo-materiais" class="space-y-3">
                     <div id="barra-materiais-acoes" class="bg-blue-50/60 p-3 rounded-xl border border-blue-200 space-y-2.5">
                         <div id="box-select-rapido" class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
-                            <label for="mat-select-rapido" class="text-xs font-bold text-blue-900 whitespace-nowrap">
+                            <label for="mat-select-rapido" class="text-xs font-bold text-[#142c7a] whitespace-nowrap">
                                 Selecionar Item:
                             </label>
                             <select id="mat-select-rapido" onchange="selecionarMaterialDropdown(this.value)"
@@ -555,12 +603,12 @@
                                     class="flex-1 min-w-[180px] px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white outline-none focus:ring-2 focus:ring-blue-600" />
                                 <label id="lbl-apenas-marcados" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none px-1">
                                     <input id="mat-apenas-marcados" type="checkbox" onchange="renderizarTabelaMateriais()"
-                                        class="w-4 h-4 rounded text-blue-700" />
+                                        class="w-4 h-4 rounded text-[#16348c]" />
                                     Apenas marcados (<span id="mat-contador-marcados">0</span>)
                                 </label>
                             </div>
                             <button id="btn-salvar-materiais" type="button" onclick="salvarMateriaisLote()"
-                                class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-lg shadow transition">
+                                class="px-4 py-2 bg-[#16348c] hover:bg-[#1e40af] text-white text-xs font-bold rounded-lg shadow transition">
                                 Salvar Materiais Selecionados
                             </button>
                         </div>
@@ -568,7 +616,7 @@
 
                     <div class="border border-slate-200 rounded-xl overflow-x-auto max-h-[48vh] overflow-y-auto">
                         <table class="w-full text-xs text-left">
-                            <thead class="bg-blue-50 uppercase text-blue-900 border-b border-blue-200 sticky top-0 z-10">
+                            <thead class="bg-blue-50 uppercase text-[#142c7a] border-b border-blue-200 sticky top-0 z-10">
                                 <tr>
                                     <th class="px-3 py-2.5 w-10 text-center">Sel.</th>
                                     <th class="px-3 py-2.5">Cód. SAP</th>
@@ -584,7 +632,6 @@
                     </div>
                 </div>
 
-                <!-- SUB-ABA REGISTROS -->
                 <div id="det-conteudo-registros" class="hidden space-y-4">
                     <form id="form-add-registro" onsubmit="adicionarRegistroNode(event)"
                         class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
@@ -600,7 +647,7 @@
                             <div class="sm:col-span-2">
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Fotos (compressão automática)</label>
                                 <input id="reg-fotos" type="file" accept="image/*" multiple
-                                    class="w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-700 file:text-white file:font-semibold" />
+                                    class="w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#16348c] file:text-white file:font-semibold" />
                             </div>
                         </div>
                         <div>
@@ -627,9 +674,9 @@
     <!-- MODAL: ALTERAR PRÓPRIA SENHA                                          -->
     <!-- ===================================================================== -->
     <div id="modal-minha-senha" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 border-t-4 border-blue-700">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 border-t-4 border-[#16348c]">
             <div class="flex justify-between items-center mb-4">
-                <h3 class="text-base font-bold text-blue-950">Alterar Minha Senha</h3>
+                <h3 class="text-base font-bold text-[#142c7a]">Alterar Minha Senha</h3>
                 <button onclick="fecharModal('modal-minha-senha')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
             </div>
             <form onsubmit="salvarMinhaSenha(event)" class="space-y-3">
@@ -647,7 +694,7 @@
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="fecharModal('modal-minha-senha')" class="px-3 py-2 text-xs font-semibold bg-slate-100 rounded-lg">Cancelar</button>
-                    <button type="submit" class="px-4 py-2 text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white rounded-lg">Salvar Senha</button>
+                    <button type="submit" class="px-4 py-2 text-xs font-bold bg-[#16348c] hover:bg-[#1e40af] text-white rounded-lg">Salvar Senha</button>
                 </div>
             </form>
         </div>
