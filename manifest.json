@@ -1,0 +1,19 @@
+{
+  "name": "GPD - Projeto F | PROCISA",
+  "short_name": "GPD Projeto F",
+  "description": "Validação de Materiais NODE / SAR - PROCISA RJ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#132b75",
+  "theme_color": "#132b75",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
