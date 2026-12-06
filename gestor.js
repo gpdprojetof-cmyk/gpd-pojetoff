@@ -1,5 +1,5 @@
 // ============================================================================
-// GPD - PROJETO F | MODO GESTÃO (v4 - Padrão GPD + Excel Individual)
+// GPD - PROJETO F | MODO GESTÃO (v5 - INTERLIGAÇÃO + Excel Individual)
 // ============================================================================
 let AUDITORIA_CACHE = [];
 let ESTOQUE_TABELA_CACHE = [];
@@ -148,7 +148,7 @@ function renderizarTabelaGestao() {
     const isMaster = APP.user.perfil === 'MASTER';
 
     if (!lista.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Nenhum NODE/SAR encontrado.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Nenhum NODES/SAR/INTERLIGAÇÃO encontrado.</td></tr>`;
         return;
     }
 
@@ -205,12 +205,12 @@ async function reabrirNode(nodeId) {
 
 async function excluirNode(nodeId, nodeCodigo) {
     if (APP.user.perfil !== 'MASTER') return;
-    if (!confirm(`ATENÇÃO: Excluir permanentemente o NODE/SAR ${nodeCodigo} e todos os seus materiais/registros?`)) return;
+    if (!confirm(`ATENÇÃO: Excluir permanentemente o NODES/SAR/INTERLIGAÇÃO ${nodeCodigo} e todos os seus materiais/registros?`)) return;
 
     const { error } = await sb.from('nodes').delete().eq('id', nodeId);
     if (error) return showToast('Erro ao excluir.', 'error');
 
-    await registrarAuditoria({ nodeCodigo, acao: 'EXCLUSAO', resumo: `NODE/SAR ${nodeCodigo} excluído pelo MASTER ${APP.user.nome}.` });
+    await registrarAuditoria({ nodeCodigo, acao: 'EXCLUSAO', resumo: `NODES/SAR/INTERLIGAÇÃO ${nodeCodigo} excluído pelo MASTER ${APP.user.nome}.` });
     showToast(`${nodeCodigo} excluído.`);
     await carregarPainelGestao();
 }
@@ -242,7 +242,7 @@ function gerarPlanilhaMassivo(materiais, nodeMap, nomeArquivo) {
 
 async function exportarCarregamentoMassivo() {
     const nodesFiltrados = obterNodesFiltradosGestao();
-    if (!nodesFiltrados.length) return showToast('Nenhum NODE/SAR para exportar.', 'warn');
+    if (!nodesFiltrados.length) return showToast('Nenhum NODES/SAR/INTERLIGAÇÃO para exportar.', 'warn');
 
     const nodeIds = nodesFiltrados.map(n => n.id);
     const nodeMap = Object.fromEntries(nodesFiltrados.map(n => [n.id, n]));
