@@ -1,10 +1,17 @@
 // ============================================================================
-// GPD - PROJETO F | MODO GESTÃO (v3 - Estilo GPD Procisa)
+// GPD - PROJETO F | MODO GESTÃO (v4 - Padrão GPD + Excel Individual)
 // ============================================================================
 let AUDITORIA_CACHE = [];
 let ESTOQUE_TABELA_CACHE = [];
 let ALERTAS_POR_NODE = {};
 let USUARIOS_CACHE = [];
+let PERIODO_GESTAO = 'TUDO';
+
+// Relógio AO VIVO (Real-Time) no header
+setInterval(() => {
+    const el = document.getElementById('relogio-ao-vivo');
+    if (el) el.textContent = new Date().toLocaleTimeString('pt-BR');
+}, 1000);
 
 function trocarAbaGestao(aba) {
     ['painel', 'estoque', 'auditoria', 'usuarios', 'opcoes'].forEach(nome => {
@@ -12,8 +19,8 @@ function trocarAbaGestao(aba) {
         const btn = document.getElementById(`tab-btn-${nome}`);
         if (btn) {
             btn.className = nome === aba
-                ? 'px-4 py-2 rounded-lg text-sm font-bold bg-blue-700 text-white shadow-sm'
-                : 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-blue-50';
+                ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#16348c] text-white shadow-sm'
+                : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50';
             if ((nome === 'usuarios' || nome === 'opcoes') && APP.user.perfil !== 'MASTER') {
                 btn.classList.add('hidden');
             }
@@ -26,7 +33,36 @@ function trocarAbaGestao(aba) {
     if (aba === 'opcoes') renderizarTabelaCatalogo();
 }
 
+function selecionarPeriodoGestao(periodo) {
+    PERIODO_GESTAO = periodo;
+    ['HOJE', 'ONTEM', '7DIAS', 'MES', 'TUDO'].forEach(p => {
+        const btn = document.getElementById(`per-${p}`);
+        if (!btn) return;
+        btn.className = p === periodo
+            ? 'px-2.5 py-1 rounded text-[11px] font-extrabold bg-cyan-400 text-slate-950 shadow-sm'
+            : 'px-2.5 py-1 rounded text-[11px] font-bold bg-blue-900/80 hover:bg-blue-800 text-blue-100';
+    });
+    if (periodo !== 'CUSTOM') {
+        const de = document.getElementById('gestao-data-de');
+        const ate = document.getElementById('gestao-data-ate');
+        if (de) de.value = '';
+        if (ate) ate.value = '';
+    }
+    renderizarTabelaGestao();
+}
+
+function aplicarFiltroDataCustom() {
+    PERIODO_GESTAO = 'CUSTOM';
+    ['HOJE', 'ONTEM', '7DIAS', 'MES', 'TUDO'].forEach(p => {
+        const btn = document.getElementById(`per-${p}`);
+        if (btn) btn.className = 'px-2.5 py-1 rounded text-[11px] font-bold bg-blue-900/80 hover:bg-blue-800 text-blue-100';
+    });
+    renderizarTabelaGestao();
+}
+
 async function carregarPainelGestao() {
+    document.getElementById('gestao-header-controls')?.classList.remove('hidden');
+
     const [{ data: nodes, error }, { data: alertas }] = await Promise.all([
         sb.from('nodes').select('*').order('aberto_em', { ascending: false }),
         sb.from('node_materiais').select('node_id').eq('alerta_estoque_zerado', true)
@@ -57,6 +93,39 @@ function atualizarKPIsGestao() {
     document.getElementById('kpi-concluidos').textContent = concluidos;
     document.getElementById('kpi-atrasados').textContent = atrasados;
     document.getElementById('kpi-zerados').textContent = zerados;
+    const badgeAtivas = document.getElementById('badge-ativas-tab');
+    if (badgeAtivas) badgeAtivas.textContent = abertos.length;
+}
+
+function passaNoFiltroPeriodo(abertoEm) {
+    if (PERIODO_GESTAO === 'TUDO') return true;
+    const dt = new Date(abertoEm);
+    const agora = new Date();
+    const inicioHoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+
+    if (PERIODO_GESTAO === 'HOJE') return dt >= inicioHoje;
+    if (PERIODO_GESTAO === 'ONTEM') {
+        const inicioOntem = new Date(inicioHoje);
+        inicioOntem.setDate(inicioOntem.getDate() - 1);
+        return dt >= inicioOntem && dt < inicioHoje;
+    }
+    if (PERIODO_GESTAO === '7DIAS') {
+        const seteDias = new Date(inicioHoje);
+        seteDias.setDate(seteDias.getDate() - 7);
+        return dt >= seteDias;
+    }
+    if (PERIODO_GESTAO === 'MES') {
+        const inicioMes = new Date(agora.getFullYear(), agora.getMonth(), 1);
+        return dt >= inicioMes;
+    }
+    if (PERIODO_GESTAO === 'CUSTOM') {
+        const deVal = document.getElementById('gestao-data-de')?.value;
+        const ateVal = document.getElementById('gestao-data-ate')?.value;
+        if (deVal && dt < new Date(`${deVal}T00:00:00`)) return false;
+        if (ateVal && dt > new Date(`${ateVal}T23:59:59`)) return false;
+        return true;
+    }
+    return true;
 }
 
 function obterNodesFiltradosGestao() {
@@ -65,6 +134,7 @@ function obterNodesFiltradosGestao() {
     const projeto = document.getElementById('gestao-filtro-projeto')?.value || 'TODOS';
 
     return APP.nodes.filter(n => {
+        if (!passaNoFiltroPeriodo(n.aberto_em)) return false;
         if (status !== 'TODOS' && n.status !== status) return false;
         if (projeto !== 'TODOS' && n.projeto !== projeto) return false;
         if (busca && !`${n.node} ${n.lider_equipe} ${n.epo} ${n.cidade} ${n.fiscal_nome}`.toUpperCase().includes(busca)) return false;
@@ -95,7 +165,7 @@ function renderizarTabelaGestao() {
 
         return `
         <tr class="hover:bg-blue-50/40">
-            <td class="px-4 py-3 font-extrabold text-blue-950">${n.node}</td>
+            <td class="px-4 py-3 font-extrabold text-[#142c7a]">${n.node}</td>
             <td class="px-4 py-3">
                 <div class="font-semibold text-blue-700 text-xs">${n.projeto}</div>
                 <div class="text-xs text-slate-500">${n.cidade}</div>
@@ -109,7 +179,8 @@ function renderizarTabelaGestao() {
             <td class="px-4 py-3">${badgeDias(dias, n.status)}</td>
             <td class="px-4 py-3">${statusBadge}${alertaBadge}</td>
             <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
-                <button onclick="abrirDetalhesNode('${n.id}')" class="text-xs font-bold text-blue-700 hover:underline">Visualizar</button>
+                <button onclick="abrirDetalhesNode('${n.id}')" class="text-xs font-bold text-[#16348c] hover:underline">Visualizar</button>
+                <button onclick="exportarCarregamentoIndividual('${n.id}')" class="text-xs font-bold text-emerald-700 hover:underline">Excel</button>
                 <button onclick="abrirModalNode('${n.id}')" class="text-xs font-semibold text-slate-600 hover:underline">Editar</button>
                 ${n.status === 'CONCLUIDA' ? `<button onclick="reabrirNode('${n.id}')" class="text-xs font-semibold text-amber-600 hover:underline">Reabrir</button>` : ''}
                 ${isMaster ? `<button onclick="excluirNode('${n.id}', '${n.node}')" class="text-xs font-semibold text-red-600 hover:underline">Excluir</button>` : ''}
@@ -142,6 +213,64 @@ async function excluirNode(nodeId, nodeCodigo) {
     await registrarAuditoria({ nodeCodigo, acao: 'EXCLUSAO', resumo: `NODE/SAR ${nodeCodigo} excluído pelo MASTER ${APP.user.nome}.` });
     showToast(`${nodeCodigo} excluído.`);
     await carregarPainelGestao();
+}
+
+// ============================================================================
+// EXPORTAÇÃO CARREGAMENTO MASSIVO — GERAL E INDIVIDUAL POR ATIVIDADE
+// ============================================================================
+function gerarPlanilhaMassivo(materiais, nodeMap, nomeArquivo) {
+    const rows = materiais.map(m => {
+        const n = nodeMap[m.node_id];
+        return {
+            'COD SAP': Number(m.cod_sap) || m.cod_sap,
+            'Material': m.material,
+            'PROJETO': n.projeto,
+            'CIDADE': n.cidade,
+            'LOCAL DE DESCARGA': Number(m.local_descarga) || m.local_descarga,
+            'Node/Site/Cód Imóvel': n.node,
+            'QTD. CONSUMO': Number(m.qtd_consumo),
+            'QTD. DESCARTE': m.qtd_descarte !== null && m.qtd_descarte !== undefined ? Number(m.qtd_descarte) : ''
+        };
+    });
+
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Planilha1');
+    XLSX.writeFile(wb, nomeArquivo);
+    showToast(`Planilha exportada com ${rows.length} linha(s)!`);
+}
+
+async function exportarCarregamentoMassivo() {
+    const nodesFiltrados = obterNodesFiltradosGestao();
+    if (!nodesFiltrados.length) return showToast('Nenhum NODE/SAR para exportar.', 'warn');
+
+    const nodeIds = nodesFiltrados.map(n => n.id);
+    const nodeMap = Object.fromEntries(nodesFiltrados.map(n => [n.id, n]));
+
+    const { data: materiais, error } = await sb.from('node_materiais').select('*').in('node_id', nodeIds).order('criado_em', { ascending: true });
+    if (error) return showToast('Erro ao buscar materiais.', 'error');
+    if (!materiais?.length) return showToast('Nenhum material lançado nos registros filtrados.', 'warn');
+
+    const hoje = new Date().toISOString().slice(0, 10).split('-').reverse().join('_');
+    gerarPlanilhaMassivo(materiais, nodeMap, `carregamento_massivo_${hoje}.xlsx`);
+}
+
+async function exportarCarregamentoIndividual(nodeId) {
+    const node = APP.nodes.find(n => n.id === nodeId);
+    if (!node) return showToast('Atividade não encontrada.', 'error');
+
+    const { data: materiais, error } = await sb
+        .from('node_materiais')
+        .select('*')
+        .eq('node_id', nodeId)
+        .order('criado_em', { ascending: true });
+
+    if (error) return showToast('Erro ao buscar materiais da atividade.', 'error');
+    if (!materiais?.length) return showToast(`A atividade ${node.node} ainda não possui materiais lançados.`, 'warn');
+
+    const hoje = new Date().toISOString().slice(0, 10).split('-').reverse().join('_');
+    const codLimpo = node.node.replace(/[^a-zA-Z0-9_-]/g, '_');
+    gerarPlanilhaMassivo(materiais, { [node.id]: node }, `carregamento_massivo_${codLimpo}_${hoje}.xlsx`);
 }
 
 // ============================================================================
@@ -197,10 +326,7 @@ async function importarPlanilhaEstoque() {
         });
 
         const codigosValidos = Object.keys(somaPorSap);
-        if (!codigosValidos.length) {
-            showToast('Nenhum código SAP da planilha corresponde ao catálogo cadastrado.', 'warn');
-            return;
-        }
+        if (!codigosValidos.length) return showToast('Nenhum código SAP da planilha corresponde ao catálogo.', 'warn');
 
         const anteriorMap = {};
         if (APP.planilhaAtiva) {
@@ -311,42 +437,6 @@ function renderizarTabelaEstoque() {
 }
 
 // ============================================================================
-// EXPORTAÇÃO CARREGAMENTO MASSIVO (.XLSX)
-// ============================================================================
-async function exportarCarregamentoMassivo() {
-    const nodesFiltrados = obterNodesFiltradosGestao();
-    if (!nodesFiltrados.length) return showToast('Nenhum NODE/SAR para exportar.', 'warn');
-
-    const nodeIds = nodesFiltrados.map(n => n.id);
-    const nodeMap = Object.fromEntries(nodesFiltrados.map(n => [n.id, n]));
-
-    const { data: materiais, error } = await sb.from('node_materiais').select('*').in('node_id', nodeIds).order('criado_em', { ascending: true });
-    if (error) return showToast('Erro ao buscar materiais.', 'error');
-    if (!materiais?.length) return showToast('Nenhum material lançado nos registros filtrados.', 'warn');
-
-    const rows = materiais.map(m => {
-        const n = nodeMap[m.node_id];
-        return {
-            'COD SAP': Number(m.cod_sap) || m.cod_sap,
-            'Material': m.material,
-            'PROJETO': n.projeto,
-            'CIDADE': n.cidade,
-            'LOCAL DE DESCARGA': Number(m.local_descarga) || m.local_descarga,
-            'Node/Site/Cód Imóvel': n.node,
-            'QTD. CONSUMO': Number(m.qtd_consumo),
-            'QTD. DESCARTE': m.qtd_descarte !== null && m.qtd_descarte !== undefined ? Number(m.qtd_descarte) : ''
-        };
-    });
-
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Planilha1');
-    const hoje = new Date().toISOString().slice(0, 10).split('-').reverse().join('_');
-    XLSX.writeFile(wb, `carregamento_massivo_${hoje}.xlsx`);
-    showToast(`Planilha exportada com ${rows.length} linha(s)!`);
-}
-
-// ============================================================================
 // AUDITORIA
 // ============================================================================
 async function carregarAuditoria() {
@@ -375,9 +465,9 @@ function renderizarAuditoria() {
     tbody.innerHTML = filtrados.map(a => `
         <tr class="hover:bg-blue-50/40">
             <td class="px-4 py-2.5 whitespace-nowrap text-slate-500">${formatarDataHora(a.criado_em)}</td>
-            <td class="px-4 py-2.5 font-bold text-blue-950">${a.node_codigo || '-'}</td>
+            <td class="px-4 py-2.5 font-bold text-[#142c7a]">${a.node_codigo || '-'}</td>
             <td class="px-4 py-2.5">${a.usuario_nome} <span class="text-[10px] text-slate-400">(${a.perfil})</span></td>
-            <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-900 font-semibold">${a.acao}</span></td>
+            <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-blue-50 text-[#142c7a] font-semibold">${a.acao}</span></td>
             <td class="px-4 py-2.5 text-slate-700">${a.resumo}</td>
         </tr>`).join('');
 }
@@ -394,7 +484,7 @@ async function carregarUsuarios() {
     const tbody = document.getElementById('gestao-tbody-usuarios');
     tbody.innerHTML = USUARIOS_CACHE.map(u => `
         <tr class="hover:bg-blue-50/40">
-            <td class="px-4 py-2.5 font-mono font-bold text-blue-950">${u.matricula || u.login}</td>
+            <td class="px-4 py-2.5 font-mono font-bold text-[#142c7a]">${u.matricula || u.login}</td>
             <td class="px-4 py-2.5 font-medium">${u.nome}</td>
             <td class="px-4 py-2.5 font-mono text-xs text-slate-600">${u.senha}</td>
             <td class="px-4 py-2.5 text-xs font-bold">${u.perfil}</td>
@@ -404,7 +494,7 @@ async function carregarUsuarios() {
                 </span>
             </td>
             <td class="px-4 py-2.5 text-right space-x-2 whitespace-nowrap">
-                <button onclick="editarUsuario('${u.id}')" class="text-xs font-bold text-blue-700 hover:underline">Editar</button>
+                <button onclick="editarUsuario('${u.id}')" class="text-xs font-bold text-[#16348c] hover:underline">Editar</button>
                 <button onclick="alternarStatusUsuario('${u.id}', ${!u.ativo})" class="text-xs font-semibold text-amber-600 hover:underline">${u.ativo ? 'Desativar' : 'Ativar'}</button>
                 <button onclick="excluirUsuario('${u.id}', '${u.nome}')" class="text-xs font-semibold text-red-600 hover:underline">Excluir</button>
             </td>
@@ -488,12 +578,12 @@ function renderizarTabelaCatalogo() {
 
     tbody.innerHTML = filtrados.map(c => `
         <tr class="hover:bg-blue-50/40">
-            <td class="px-4 py-2.5 font-mono font-bold text-blue-950">${c.cod_sap}</td>
+            <td class="px-4 py-2.5 font-mono font-bold text-[#142c7a]">${c.cod_sap}</td>
             <td class="px-4 py-2.5">${c.material}</td>
             <td class="px-4 py-2.5">${c.local_descarga}</td>
             <td class="px-4 py-2.5">${c.projeto_padrao || '-'}</td>
             <td class="px-4 py-2.5 text-right space-x-2 whitespace-nowrap">
-                <button onclick="editarItemCatalogo('${c.cod_sap}')" class="text-xs font-bold text-blue-700 hover:underline">Editar</button>
+                <button onclick="editarItemCatalogo('${c.cod_sap}')" class="text-xs font-bold text-[#16348c] hover:underline">Editar</button>
                 <button onclick="excluirItemCatalogo('${c.cod_sap}')" class="text-xs font-semibold text-red-600 hover:underline">Excluir</button>
             </td>
         </tr>`).join('');
