@@ -1,5 +1,5 @@
 // ============================================================================
-// GPD - PROJETO F | MODO CAMPO + DETALHES COMPARTILHADOS (v3)
+// GPD - PROJETO F | MODO CAMPO + DETALHES COMPARTILHADOS (v4 - Padrão GPD)
 // ============================================================================
 let MATERIAIS_STATE = {};
 let NODE_PODE_EDITAR = false;
@@ -9,6 +9,7 @@ function fecharModal(id) {
 }
 
 async function carregarPainelCampo() {
+    document.getElementById('gestao-header-controls')?.classList.add('hidden');
     const { data, error } = await sb
         .from('nodes')
         .select('*')
@@ -49,15 +50,14 @@ function renderizarListaCampo() {
         const statusBadge = n.status === 'CONCLUIDA'
             ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">FINALIZADO</span>`
             : `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">EM ANDAMENTO</span>`;
-
         const tipoLabel = n.projeto === 'PROJETO F' ? 'NODE (PROJETO F)' : 'SAR (SAR MDU)';
 
         return `
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 border-t-4 border-t-blue-700 p-4 flex flex-col justify-between gap-3">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 border-t-4 border-t-[#16348c] p-4 flex flex-col justify-between gap-3">
             <div>
                 <div class="flex justify-between items-start gap-2">
                     <div>
-                        <h3 class="text-base font-extrabold text-blue-950">${n.node}</h3>
+                        <h3 class="text-base font-extrabold text-[#142c7a]">${n.node}</h3>
                         <p class="text-xs font-semibold text-blue-700">${tipoLabel} • ${n.cidade}</p>
                     </div>
                     <div class="flex flex-col items-end gap-1">
@@ -71,7 +71,7 @@ function renderizarListaCampo() {
                 </div>
             </div>
             <button onclick="abrirDetalhesNode('${n.id}')"
-                class="w-full py-2 bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold rounded-lg transition">
+                class="w-full py-2 bg-[#16348c] hover:bg-[#1e40af] text-white text-xs font-bold rounded-lg transition">
                 ${n.status === 'CONCLUIDA' ? 'Visualizar Materiais e Registros' : 'Lançar Materiais / Registros'}
             </button>
         </div>`;
@@ -145,18 +145,12 @@ async function salvarNode(e) {
     }
 }
 
-// ============================================================================
-// DETALHES DO NODE (GESTÃO ABRE SOMENTE LEITURA DOS ITENS DO FISCAL)
-// ============================================================================
 async function abrirDetalhesNode(nodeId) {
     APP.nodeAtualId = nodeId;
     const node = APP.nodes.find(x => x.id === nodeId);
     if (!node) return;
 
     const isVisaoGestao = APP.user.perfil !== 'CAMPO' && APP.modoAtualOperador === 'GESTAO';
-
-    // No Modo Gestão, abre sempre em modo visualização (apenas itens informados pelo fiscal)
-    // No Modo Campo, permite editar se estiver EM_ANDAMENTO
     NODE_PODE_EDITAR = isVisaoGestao ? false : (node.status === 'EM_ANDAMENTO');
 
     document.getElementById('det-titulo').textContent = `NODE/ID: ${node.node}`;
@@ -167,16 +161,17 @@ async function abrirDetalhesNode(nodeId) {
         ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">CONCLUÍDA</span>`
         : `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">EM ANDAMENTO</span>`;
 
-    // Botão "Editar Materiais" visível apenas para Gestão quando estiver em modo visualização
     document.getElementById('btn-habilitar-edicao-mat').classList.toggle('hidden', !isVisaoGestao);
-
     atualizarControlesEdicaoModal(isVisaoGestao);
 
     const isGestaoPerfil = APP.user.perfil === 'MASTER' || APP.user.perfil === 'OPERADOR';
     const footer = document.getElementById('det-footer');
-    let botoes = `<span class="text-xs text-slate-500">Aberto em ${formatarDataHora(node.aberto_em)}</span><div class="flex gap-2">`;
+    let botoes = `<span class="text-xs text-slate-500">Aberto em ${formatarDataHora(node.aberto_em)}</span><div class="flex flex-wrap gap-2">`;
+    if (isGestaoPerfil) {
+        botoes += `<button onclick="exportarCarregamentoIndividual('${node.id}')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow">Baixar Excel (Individual)</button>`;
+    }
     if (node.status === 'EM_ANDAMENTO') {
-        botoes += `<button onclick="concluirNode('${node.id}')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow">Concluir e Validar Obra</button>`;
+        botoes += `<button onclick="concluirNode('${node.id}')" class="px-4 py-2 bg-[#16348c] hover:bg-[#1e40af] text-white text-xs font-bold rounded-lg shadow">Concluir e Validar Obra</button>`;
     } else if (isGestaoPerfil) {
         botoes += `<button onclick="reabrirNode('${node.id}')" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs font-bold rounded-lg shadow">Reabrir Atividade</button>`;
     }
@@ -216,22 +211,16 @@ function trocarAbaDetalhes(aba) {
     document.getElementById('det-conteudo-materiais').classList.toggle('hidden', !isMat);
     document.getElementById('det-conteudo-registros').classList.toggle('hidden', isMat);
     document.getElementById('det-tab-materiais').className = isMat
-        ? 'px-4 py-2 text-sm font-bold border-b-2 border-blue-700 text-blue-800'
+        ? 'px-4 py-2 text-sm font-bold border-b-2 border-[#16348c] text-[#142c7a]'
         : 'px-4 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800';
     document.getElementById('det-tab-registros').className = !isMat
-        ? 'px-4 py-2 text-sm font-bold border-b-2 border-blue-700 text-blue-800'
+        ? 'px-4 py-2 text-sm font-bold border-b-2 border-[#16348c] text-[#142c7a]'
         : 'px-4 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800';
 }
 
-// ============================================================================
-// MATERIAIS PRÉ-CARREGADOS + LISTA SUSPENSA + CRUZAMENTO DE ESTOQUE
-// ============================================================================
 async function carregarMateriaisDoNode(nodeId) {
     const { data, error } = await sb.from('node_materiais').select('*').eq('node_id', nodeId);
-    if (error) {
-        showToast('Erro ao carregar materiais.', 'error');
-        return;
-    }
+    if (error) return showToast('Erro ao carregar materiais.', 'error');
 
     const salvosMap = {};
     (data || []).forEach(item => { salvosMap[item.cod_sap] = item; });
@@ -365,7 +354,7 @@ function renderizarTabelaMateriais() {
             <td class="px-3 py-2 text-center">
                 <input id="chk-mat-${item.cod_sap}" type="checkbox" ${item.marcado ? 'checked' : ''} ${dis}
                     onchange="onToggleMaterial('${item.cod_sap}', this.checked)"
-                    class="w-4 h-4 rounded text-blue-700 cursor-pointer" />
+                    class="w-4 h-4 rounded text-[#16348c] cursor-pointer" />
             </td>
             <td class="px-3 py-2 font-mono font-semibold text-slate-800 whitespace-nowrap">${item.cod_sap}</td>
             <td class="px-3 py-2 text-slate-800">${item.material}</td>
@@ -465,16 +454,8 @@ async function salvarMateriaisLote() {
     }
 }
 
-// ============================================================================
-// REGISTROS / PENDÊNCIAS COM FOTOS COMPRIMIDAS
-// ============================================================================
 async function carregarRegistrosDoNode(nodeId) {
-    const { data, error } = await sb
-        .from('node_registros')
-        .select('*')
-        .eq('node_id', nodeId)
-        .order('criado_em', { ascending: false });
-
+    const { data, error } = await sb.from('node_registros').select('*').eq('node_id', nodeId).order('criado_em', { ascending: false });
     const container = document.getElementById('det-lista-registros');
     if (error || !data?.length) {
         container.innerHTML = `<p class="text-center text-xs text-slate-400 py-6">Nenhum registro ou pendência lançada.</p>`;
