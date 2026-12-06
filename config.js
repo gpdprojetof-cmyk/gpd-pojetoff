@@ -1,5 +1,5 @@
 // ============================================================================
-// GPD - PROJETO F | CONFIGURAÇÃO E UTILITÁRIOS GLOBAIS (v2)
+// GPD - PROJETO F | CONFIGURAÇÃO E UTILITÁRIOS GLOBAIS (v3 - Estilo GPD)
 // ============================================================================
 const SUPABASE_URL = 'https://tprpbziznxgikiehkozg.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_KS4-HKyXlz1zxCPoRtInRA_DetVS5IA';
@@ -12,12 +12,12 @@ const APP = {
     nodes: [],
     planilhas: [],
     planilhaAtiva: null,
-    estoqueAtualMap: {}, // cod_sap -> { qtd_planilha, qtd_anterior, baixas, saldo }
+    estoqueAtualMap: {},
     cidadesSugeridas: ['RIO DE JANEIRO', 'NITEROI', 'SAO GONCALO', 'DUQUE DE CAXIAS', 'NOVA IGUACU', 'CAMPOS DOS GOYTACAZES'],
     eposSugeridas: ['PROCISA'],
     nodeAtualId: null,
     abaModalAtual: 'materiais',
-    modoAtualOperador: 'GESTAO' // OPERADOR pode alternar entre GESTAO e CAMPO
+    modoAtualOperador: 'GESTAO'
 };
 
 // ============================================================================
@@ -29,7 +29,7 @@ function showToast(msg, type = 'success') {
     const colors = {
         success: 'bg-emerald-600 text-white',
         error: 'bg-red-600 text-white',
-        info: 'bg-indigo-600 text-white',
+        info: 'bg-blue-700 text-white',
         warn: 'bg-amber-500 text-slate-900'
     };
     el.className = `${colors[type] || colors.info} px-4 py-3 rounded-lg shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300`;
@@ -192,7 +192,7 @@ function atualizarDatalistsDinamicos(nodes = []) {
 }
 
 // ============================================================================
-// LOGIN, BEM-VINDO E ALTERAÇÃO DE PRÓPRIA SENHA
+// LOGIN, TELA DE BEM-VINDO E ALTERAÇÃO DE SENHA
 // ============================================================================
 async function fazerLogin(e) {
     e.preventDefault();
@@ -249,24 +249,12 @@ async function salvarMinhaSenha(e) {
     const nova = document.getElementById('minha-senha-nova').value.trim();
     const confirma = document.getElementById('minha-senha-confirma').value.trim();
 
-    if (atual !== APP.user.senha) {
-        showToast('Senha atual incorreta.', 'error');
-        return;
-    }
-    if (nova.length < 4) {
-        showToast('A nova senha deve ter pelo menos 4 caracteres.', 'warn');
-        return;
-    }
-    if (nova !== confirma) {
-        showToast('A confirmação da nova senha não confere.', 'warn');
-        return;
-    }
+    if (atual !== APP.user.senha) return showToast('Senha atual incorreta.', 'error');
+    if (nova.length < 4) return showToast('A nova senha deve ter pelo menos 4 caracteres.', 'warn');
+    if (nova !== confirma) return showToast('A confirmação da nova senha não confere.', 'warn');
 
     const { error } = await sb.from('usuarios').update({ senha: nova }).eq('id', APP.user.id);
-    if (error) {
-        showToast('Erro ao alterar senha.', 'error');
-        return;
-    }
+    if (error) return showToast('Erro ao alterar senha.', 'error');
 
     APP.user.senha = nova;
     sessionStorage.setItem('gpd_pf_user', JSON.stringify(APP.user));
@@ -286,33 +274,35 @@ function alternarVisaoOperador() {
 
 async function iniciarApp(mostrarBoasVindas = false) {
     document.getElementById('tela-login').classList.add('hidden');
-    document.getElementById('tela-app').classList.remove('hidden');
+
+    // Exibe tela de Bem-Vindo antes de abrir a ferramenta
+    const telaBV = document.getElementById('tela-boas-vindas');
+    if (mostrarBoasVindas && telaBV) {
+        document.getElementById('bv-nome').textContent = `Bem-vindo, ${APP.user.nome}!`;
+        document.getElementById('bv-perfil').textContent = `Perfil: ${APP.user.perfil} • Carregando GPD - Projeto F...`;
+        telaBV.classList.remove('hidden');
+    }
 
     document.getElementById('header-user-name').textContent = `${APP.user.nome} (${APP.user.matricula || APP.user.login})`;
 
     const badgePerfil = document.getElementById('header-user-perfil');
     const coresPerfil = {
-        MASTER: 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800',
-        OPERADOR: 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800',
-        CAMPO: 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800'
+        MASTER: 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-200 text-blue-950',
+        OPERADOR: 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-900',
+        CAMPO: 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900'
     };
     badgePerfil.textContent = APP.user.perfil;
     badgePerfil.className = coresPerfil[APP.user.perfil] || coresPerfil.CAMPO;
 
-    // Botão alternar visão (MASTER e OPERADOR podem ver modo campo também)
     const btnAlt = document.getElementById('btn-alternar-visao');
     btnAlt.classList.toggle('hidden', APP.user.perfil === 'CAMPO');
 
-    // Controle de abas exclusivas MASTER
     const isMaster = APP.user.perfil === 'MASTER';
     document.getElementById('tab-btn-usuarios').classList.toggle('hidden', !isMaster);
     document.getElementById('tab-btn-opcoes').classList.toggle('hidden', !isMaster);
 
-    if (mostrarBoasVindas) {
-        showToast(`Bem-vindo, ${APP.user.nome}!`, 'info');
-    }
-
-    await Promise.all([carregarCatalogo(), carregarEstoqueAtivo()]);
+    const esperaMinima = mostrarBoasVindas ? new Promise(r => setTimeout(r, 1800)) : Promise.resolve();
+    await Promise.all([carregarCatalogo(), carregarEstoqueAtivo(), esperaMinima]);
 
     if (APP.user.perfil === 'CAMPO') {
         document.getElementById('view-campo').classList.remove('hidden');
@@ -325,6 +315,9 @@ async function iniciarApp(mostrarBoasVindas = false) {
         document.getElementById('view-campo').classList.add('hidden');
         await carregarPainelGestao();
     }
+
+    if (telaBV) telaBV.classList.add('hidden');
+    document.getElementById('tela-app').classList.remove('hidden');
 }
 
 window.addEventListener('DOMContentLoaded', () => {
